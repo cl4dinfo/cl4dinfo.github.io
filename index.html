@@ -2,53 +2,35 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <!-- 1. Обязательная настройка viewport для предотвращения случайного зума в TMA -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Telegram Mini App</title>
     
-    <!-- Подключаем официальный скрипт Telegram WebApp SDK -->
+    <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     
-    <!-- Подключаем Tailwind CSS для быстрой и адаптивной верстки -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Подключаем современный шрифт Inter -->
+    <!-- Шрифт Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* 2. Настройка цветовых переменных Telegram с красивыми фолбэками для браузера */
         :root {
-            --tg-bg: var(--tg-theme-bg-color, #ffffff);
-            --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #f4f4f5);
-            --tg-section-bg: var(--tg-theme-section-bg-color, #ffffff);
-            --tg-text: var(--tg-theme-text-color, #18181b);
-            --tg-hint: var(--tg-theme-hint-color, #71717a);
-            --tg-link: var(--tg-theme-link-color, #2481cc);
-            --tg-button: var(--tg-theme-button-color, #2481cc);
-            --tg-button-text: var(--tg-theme-button-text-color, #ffffff);
-            --tg-accent: var(--tg-theme-accent-text-color, #2481cc);
-            --tg-destructive: var(--tg-theme-destructive-text-color, #ef4444);
-            --tg-separator: var(--tg-theme-section-separator-color, rgba(0, 0, 0, 0.08));
+            /* Цвета подогнаны 1-в-1 под референс */
+            --app-bg: #EAEBEB;
+            --card-bg: #FFFFFF;
+            --ink-black: #0A0A0C;
+            --ink-muted: #7C8087;
+            --accent-blue: #0834F4;
+            --separator: rgba(0, 0, 0, 0.06);
 
-            /* 3. Безопасные зоны (Safe Areas) для вырезов экрана и системных кнопок TG (Bot API 8.0+) */
+            /* Safe Areas для Telegram (Bot API 8.0+) */
             --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
             --safe-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
             --safe-left: calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
             --safe-right: calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px));
-        }
-
-        /* Поддержка темной темы при открытии в обычном браузере (если TG SDK не задал цвета) */
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --tg-bg: var(--tg-theme-bg-color, #18181b);
-                --tg-secondary-bg: var(--tg-theme-secondary-bg-color, #09090b);
-                --tg-section-bg: var(--tg-theme-section-bg-color, #27272a);
-                --tg-text: var(--tg-theme-text-color, #f4f4f5);
-                --tg-hint: var(--tg-theme-hint-color, #a1a1aa);
-                --tg-separator: var(--tg-theme-section-separator-color, rgba(255, 255, 255, 0.08));
-            }
         }
 
         * {
@@ -59,67 +41,81 @@
 
         body {
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--tg-secondary-bg);
-            color: var(--tg-text);
+            background-color: var(--app-bg);
+            color: var(--ink-black);
             margin: 0;
             padding: 0;
-            /* Учитываем стабильную высоту вьюпорта Telegram */
             min-height: var(--tg-viewport-stable-height, 100vh);
             overflow-x: hidden;
-            transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Контейнер приложения с учетом безопасных отступов */
-        .app-container {
+        /* Свайп-контейнер страниц */
+        .pages-viewport {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .pages-track {
+            display: flex;
+            width: 500%; /* 5 страниц по 100% */
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .page-slide {
+            width: 20%; /* 1/5 от 500% = 100vw */
+            flex-shrink: 0;
             padding-top: calc(16px + var(--safe-top));
-            padding-bottom: calc(96px + var(--safe-bottom));
+            padding-bottom: calc(116px + var(--safe-bottom));
             padding-left: calc(16px + var(--safe-left));
             padding-right: calc(16px + var(--safe-right));
-            max-width: 600px;
+        }
+
+        .page-inner {
+            max-width: 560px;
             margin: 0 auto;
         }
 
-        /* Карточки в нативном стиле Telegram */
+        /* Карточки */
         .tg-card {
-            background-color: var(--tg-section-bg);
-            border-radius: 16px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
             overflow: hidden;
         }
 
         .tg-divider {
             height: 1px;
-            background-color: var(--tg-separator);
+            background-color: var(--separator);
             margin-left: 16px;
         }
 
         .tg-btn {
-            background-color: var(--tg-button);
-            color: var(--tg-button-text);
-            border-radius: 12px;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            border-radius: 14px;
             font-weight: 600;
             transition: transform 0.12s ease, opacity 0.15s ease;
         }
-
         .tg-btn:active {
             transform: scale(0.97);
             opacity: 0.9;
         }
 
         .tg-btn-secondary {
-            background-color: color-mix(in srgb, var(--tg-button) 14%, transparent);
-            color: var(--tg-accent);
-            border-radius: 12px;
+            background-color: rgba(8, 52, 244, 0.08);
+            color: var(--accent-blue);
+            border-radius: 14px;
             font-weight: 600;
             transition: transform 0.12s ease, background-color 0.15s ease;
         }
-
         .tg-btn-secondary:active {
             transform: scale(0.97);
-            background-color: color-mix(in srgb, var(--tg-button) 22%, transparent);
+            background-color: rgba(8, 52, 244, 0.14);
         }
 
-        /* Переключатель (Toggle Switch) в стиле iOS / Telegram */
+        /* Переключатель (Toggle Switch) */
         .tg-switch {
             position: relative;
             display: inline-block;
@@ -135,7 +131,7 @@
             position: absolute;
             cursor: pointer;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-color: color-mix(in srgb, var(--tg-hint) 30%, transparent);
+            background-color: #DCDFE3;
             transition: .25s;
             border-radius: 28px;
         }
@@ -149,30 +145,140 @@
             background-color: #ffffff;
             transition: .25s;
             border-radius: 50%;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.16);
         }
         input:checked + .tg-slider {
-            background-color: var(--tg-button);
+            background-color: var(--accent-blue);
         }
         input:checked + .tg-slider:before {
             transform: translateX(20px);
         }
 
-        /* Кастомное всплывающее уведомление (замена alert) */
+        /* =========================================================
+           ТОЧНАЯ КОПИЯ ПЛАВАЮЩЕГО ТАБ-БАРА С ФОТО
+           ========================================================= */
+        .floating-tabbar-wrap {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: calc(16px + var(--safe-bottom));
+            z-index: 90;
+            display: flex;
+            justify-content: center;
+            padding: 0 14px;
+            pointer-events: none;
+        }
+
+        .floating-tabbar {
+            pointer-events: auto;
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            height: 68px;
+            border-radius: 999px;
+            /* Стеклянный полупрозрачный эффект как на референсе */
+            background: linear-gradient(
+                180deg,
+                rgba(247, 248, 248, 0.82) 0%,
+                rgba(235, 236, 237, 0.72) 100%
+            );
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            /* Внешняя мягкая тень + внутренний белый ободок */
+            box-shadow:
+                0 10px 28px rgba(0, 0, 0, 0.065),
+                0 2px 6px rgba(0, 0, 0, 0.03),
+                inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
+                inset 0 -1px 1.5px rgba(255, 255, 255, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            padding: 6px;
+        }
+
+        /* Белая скользящая капсула (пилюля) под активным табом */
+        .tab-active-pill {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            height: 54px;
+            /* Ширина 1/5 от (100% - 12px отступов) */
+            width: calc((100% - 12px) / 5);
+            background: #FFFFFF;
+            border-radius: 999px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .tab-item {
+            position: relative;
+            z-index: 2;
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            color: var(--ink-black);
+            transition: transform 0.15s ease;
+        }
+
+        .tab-item:active {
+            transform: scale(0.92);
+        }
+
+        /* Центральная синяя кнопка с плюсом */
+        .center-plus-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--accent-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(8, 52, 244, 0.32);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+        }
+
+        .tab-item.active .center-plus-circle {
+            transform: scale(1.06);
+            box-shadow: 0 6px 18px rgba(8, 52, 244, 0.42);
+        }
+
+        /* Переключение заливки иконок для активного состояния */
+        .tab-item .icon-filled {
+            display: none;
+        }
+        .tab-item .icon-outline {
+            display: block;
+        }
+        .tab-item.active .icon-filled {
+            display: block;
+        }
+        .tab-item.active .icon-outline {
+            display: none;
+        }
+
+        /* Всплывающее уведомление */
         .toast {
             position: fixed;
             top: calc(16px + var(--safe-top));
             left: 50%;
-            transform: translateX(-50%) translateY(-120%);
-            background-color: var(--tg-section-bg);
-            color: var(--tg-text);
-            border: 1px solid var(--tg-separator);
+            transform: translateX(-50%) translateY(-130%);
+            background-color: #FFFFFF;
+            color: var(--ink-black);
+            border: 1px solid rgba(0, 0, 0, 0.06);
             padding: 10px 18px;
             border-radius: 999px;
             font-size: 13px;
             font-weight: 500;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            z-index: 120;
             opacity: 0;
             transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
             white-space: nowrap;
@@ -181,210 +287,342 @@
             transform: translateX(-50%) translateY(0);
             opacity: 1;
         }
-
-        /* Плавное переключение табов */
-        .tab-content {
-            display: none;
-            animation: fadeIn 0.2s ease;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
     </style>
 </head>
 <body>
 
-    <!-- Всплывающее уведомление вместо стандартного alert() -->
+    <!-- Уведомление -->
     <div id="toast" class="toast">Уведомление</div>
 
-    <div class="app-container">
-        
-        <!-- Шапка профиля пользователя -->
-        <header class="tg-card p-4 mb-5 flex items-center justify-between">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div id="user-avatar" class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0 shadow-sm" style="background: linear-gradient(135deg, var(--tg-button), #6366f1); color: #fff;">
-                    TG
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h1 id="user-name" class="font-semibold text-base truncate">Гость (Браузер)</h1>
-                        <span id="premium-badge" class="hidden text-xs px-1.5 py-0.5 rounded-md font-medium" style="background-color: color-mix(in srgb, var(--tg-button) 15%, transparent); color: var(--tg-accent);">★</span>
-                    </div>
-                    <p id="user-username" class="text-xs truncate" style="color: var(--tg-hint);">@username • ID: 000000</p>
-                </div>
-            </div>
-            <span id="env-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: color-mix(in srgb, var(--tg-hint) 15%, transparent); color: var(--tg-hint);">
-                WEB
-            </span>
-        </header>
+    <!-- Горизонтальный свайп-контейнер всех 5 страниц -->
+    <div class="pages-viewport" id="pages-viewport">
+        <div class="pages-track" id="pages-track">
 
-        <!-- Навигационные табы (Сегментированный контрол) -->
-        <nav class="p-1 rounded-xl mb-5 grid grid-cols-2 gap-1" style="background-color: color-mix(in srgb, var(--tg-hint) 14%, transparent);">
-            <button onclick="switchTab('controls', this)" class="tab-btn py-2 text-xs font-semibold rounded-lg transition-all shadow-sm" style="background-color: var(--tg-section-bg); color: var(--tg-text);">
-                Управление SDK
-            </button>
-            <button onclick="switchTab('metrics', this)" class="tab-btn py-2 text-xs font-semibold rounded-lg transition-all" style="color: var(--tg-hint);">
-                Размеры и Экран
-            </button>
-        </nav>
-
-        <!-- ВКЛАДКА 1: Управление нативными функциями Telegram -->
-        <main id="tab-controls" class="tab-content active space-y-5">
-            
-            <!-- Секция: Режимы окна (Expand & Fullscreen) -->
-            <section>
-                <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--tg-hint);">Режим окна и экран</h2>
-                <div class="tg-card">
-                    <div class="p-4 flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-medium">Развернуть шторку (Expand)</div>
-                            <div class="text-xs mt-0.5" style="color: var(--tg-hint);">Раскрывает приложение на 100% высоты</div>
+            <!-- =====================================================
+                 СТРАНИЦА 0 (ГЛАВНАЯ — ДОМИК): Основной функционал
+                 ===================================================== -->
+            <section class="page-slide" data-index="0">
+                <div class="page-inner space-y-5">
+                    
+                    <!-- Шапка профиля -->
+                    <header class="tg-card p-4 flex items-center justify-between">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div id="user-avatar" class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0" style="background-color: var(--accent-blue); color: #fff;">
+                                TG
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <h1 id="user-name" class="font-semibold text-base truncate">Гость (Браузер)</h1>
+                                    <span id="premium-badge" class="hidden text-xs px-1.5 py-0.5 rounded-md font-medium" style="background-color: rgba(8, 52, 244, 0.1); color: var(--accent-blue);">★</span>
+                                </div>
+                                <p id="user-username" class="text-xs truncate" style="color: var(--ink-muted);">@username • ID: 000000</p>
+                            </div>
                         </div>
-                        <button onclick="expandApp()" class="tg-btn-secondary px-3.5 py-2 text-xs">
-                            Expand
+                        <span id="env-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: #F2F3F5; color: var(--ink-muted);">
+                            WEB
+                        </span>
+                    </header>
+
+                    <!-- Внутренний переключатель подсекций на Главной -->
+                    <nav class="p-1 rounded-2xl grid grid-cols-2 gap-1" style="background-color: rgba(0, 0, 0, 0.05);">
+                        <button onclick="switchSubTab('controls', this)" class="subtab-btn py-2 text-xs font-semibold rounded-xl transition-all shadow-sm bg-white text-[#0A0A0C]">
+                            Управление SDK
+                        </button>
+                        <button onclick="switchSubTab('metrics', this)" class="subtab-btn py-2 text-xs font-semibold rounded-xl transition-all text-[#7C8087]">
+                            Размеры и Экран
+                        </button>
+                    </nav>
+
+                    <!-- ПОДВКЛАДКА 1: Управление нативными функциями -->
+                    <div id="subtab-controls" class="space-y-5">
+                        <section>
+                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Режим окна и экран</h2>
+                            <div class="tg-card">
+                                <div class="p-4 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-sm font-medium">Развернуть шторку (Expand)</div>
+                                        <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Раскрывает приложение на 100% высоты</div>
+                                    </div>
+                                    <button onclick="expandApp()" class="tg-btn-secondary px-3.5 py-2 text-xs">
+                                        Expand
+                                    </button>
+                                </div>
+                                <div class="tg-divider"></div>
+                                <div class="p-4 flex items-center justify-between">
+                                    <div>
+                                        <div class="text-sm font-medium">Full-screen режим (API 8.0+)</div>
+                                        <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Скрывает системную шапку Telegram</div>
+                                    </div>
+                                    <label class="tg-switch">
+                                        <input type="checkbox" id="fullscreen-toggle" onchange="toggleFullscreen(this.checked)">
+                                        <span class="tg-slider"></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Главная кнопка (MainButton)</h2>
+                            <div class="tg-card p-4 space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm font-medium">Показать нативную MainButton</span>
+                                    <label class="tg-switch">
+                                        <input type="checkbox" id="mainbtn-toggle" onchange="toggleMainButton(this.checked)">
+                                        <span class="tg-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="flex gap-2 pt-1">
+                                    <input id="mainbtn-input" type="text" value="Оплатить заказ • 990 ₽" placeholder="Текст кнопки..." 
+                                           class="flex-1 text-sm px-3.5 py-2.5 rounded-xl outline-none border transition-colors"
+                                           style="background-color: #F5F6F7; border-color: transparent; color: var(--ink-black);">
+                                    <button onclick="updateMainButtonText()" class="tg-btn px-4 py-2.5 text-xs shrink-0">
+                                        Обновить
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section>
+                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Виброотклик (Haptic Feedback)</h2>
+                            <div class="tg-card p-4">
+                                <p class="text-xs mb-3" style="color: var(--ink-muted);">Нажмите для проверки тактильной отдачи (работает и при свайпе страниц):</p>
+                                <div class="grid grid-cols-3 gap-2 mb-2">
+                                    <button onclick="triggerHaptic('impact', 'light')" class="tg-btn-secondary py-2.5 text-xs">Light</button>
+                                    <button onclick="triggerHaptic('impact', 'medium')" class="tg-btn-secondary py-2.5 text-xs">Medium</button>
+                                    <button onclick="triggerHaptic('impact', 'heavy')" class="tg-btn-secondary py-2.5 text-xs">Heavy</button>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="triggerHaptic('notification', 'success')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(34, 197, 94, 0.12); color: #16a34a;">
+                                        ✓ Success
+                                    </button>
+                                    <button onclick="triggerHaptic('notification', 'error')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(239, 68, 68, 0.12); color: #dc2626;">
+                                        ✕ Error
+                                    </button>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- ПОДВКЛАДКА 2: Метрики -->
+                    <div id="subtab-metrics" class="hidden space-y-5">
+                        <section>
+                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Размеры Viewport</h2>
+                            <div class="tg-card">
+                                <div class="p-4 flex justify-between items-center">
+                                    <span class="text-sm" style="color: var(--ink-muted);">Ширина экрана</span>
+                                    <span id="metric-width" class="text-sm font-semibold font-mono">— px</span>
+                                </div>
+                                <div class="tg-divider"></div>
+                                <div class="p-4 flex justify-between items-center">
+                                    <span class="text-sm" style="color: var(--ink-muted);">Высота (viewportHeight)</span>
+                                    <span id="metric-height" class="text-sm font-semibold font-mono">— px</span>
+                                </div>
+                                <div class="tg-divider"></div>
+                                <div class="p-4 flex justify-between items-center">
+                                    <span class="text-sm" style="color: var(--ink-muted);">Стабильная высота</span>
+                                    <span id="metric-stable" class="text-sm font-semibold font-mono">— px</span>
+                                </div>
+                                <div class="tg-divider"></div>
+                                <div class="p-4 flex justify-between items-center">
+                                    <span class="text-sm" style="color: var(--ink-muted);">Платформа и Версия</span>
+                                    <span id="metric-platform" class="text-sm font-semibold font-mono">—</span>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 СТРАНИЦА 1 (БРИЛЛИАНТ): Заглушка
+                 ===================================================== -->
+            <section class="page-slide" data-index="1">
+                <div class="page-inner">
+                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                <path d="M6.8 4.5H17.2C17.8 4.5 18.35 4.82 18.63 5.34L20.8 9.28C21.12 9.86 21.03 10.58 20.58 11.07L13.15 19.12C12.53 19.79 11.47 19.79 10.85 19.12L3.42 11.07C2.97 10.58 2.88 9.86 3.2 9.28L5.37 5.34C5.65 4.82 6.2 4.5 6.8 4.5Z" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M7.5 9.5L9.2 11.2" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-bold mb-1.5">Раздел «Бонусы и Привилегии»</h2>
+                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
+                            Здесь будут отображаться ваши баллы, статус и эксклюзивные награды. Страница находится в разработке.
+                        </p>
+                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
+                            Вернуться на главную
                         </button>
                     </div>
-                    <div class="tg-divider"></div>
-                    <div class="p-4 flex items-center justify-between">
-                        <div>
-                            <div class="text-sm font-medium">Full-screen режим (API 8.0+)</div>
-                            <div class="text-xs mt-0.5" style="color: var(--tg-hint);">Скрывает системную шапку Telegram</div>
-                        </div>
-                        <label class="tg-switch">
-                            <input type="checkbox" id="fullscreen-toggle" onchange="toggleFullscreen(this.checked)">
-                            <span class="tg-slider"></span>
-                        </label>
-                    </div>
                 </div>
             </section>
 
-            <!-- Секция: Главная кнопка (MainButton) -->
-            <section>
-                <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--tg-hint);">Главная кнопка (MainButton)</h2>
-                <div class="tg-card p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-sm font-medium">Показать MainButton</span>
-                        <label class="tg-switch">
-                            <input type="checkbox" id="mainbtn-toggle" checked onchange="toggleMainButton(this.checked)">
-                            <span class="tg-slider"></span>
-                        </label>
-                    </div>
-                    <div class="flex gap-2 pt-1">
-                        <input id="mainbtn-input" type="text" value="Оплатить заказ • 990 ₽" placeholder="Текст кнопки..." 
-                               class="flex-1 text-sm px-3.5 py-2.5 rounded-xl outline-none border transition-colors"
-                               style="background-color: var(--tg-secondary-bg); border-color: var(--tg-separator); color: var(--tg-text);">
-                        <button onclick="updateMainButtonText()" class="tg-btn px-4 py-2.5 text-xs shrink-0">
-                            Обновить
+            <!-- =====================================================
+                 СТРАНИЦА 2 (ЦЕНТРАЛЬНЫЙ ПЛЮС): Заглушка действия
+                 ===================================================== -->
+            <section class="page-slide" data-index="2">
+                <div class="page-inner">
+                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4 shadow-md" style="background-color: var(--accent-blue);">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-bold mb-1.5">Быстрое создание</h2>
+                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
+                            Экран добавления новой записи, заявки или задачи по нажатию центральной кнопки.
+                        </p>
+                        <button onclick="showToast('Тестовое действие выполнено!')" class="tg-btn px-5 py-2.5 text-xs">
+                            Создать тестовую запись
                         </button>
                     </div>
                 </div>
             </section>
 
-            <!-- Секция: Тактильный отклик (Haptic Feedback) -->
-            <section>
-                <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--tg-hint);">Виброотклик (Haptic Feedback)</h2>
-                <div class="tg-card p-4">
-                    <p class="text-xs mb-3" style="color: var(--tg-hint);">Нажмите для проверки тактильной отдачи на смартфоне:</p>
-                    <div class="grid grid-cols-3 gap-2 mb-2">
-                        <button onclick="triggerHaptic('impact', 'light')" class="tg-btn-secondary py-2.5 text-xs">Light</button>
-                        <button onclick="triggerHaptic('impact', 'medium')" class="tg-btn-secondary py-2.5 text-xs">Medium</button>
-                        <button onclick="triggerHaptic('impact', 'heavy')" class="tg-btn-secondary py-2.5 text-xs">Heavy</button>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="triggerHaptic('notification', 'success')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(34, 197, 94, 0.14); color: #16a34a;">
-                            ✓ Success
+            <!-- =====================================================
+                 СТРАНИЦА 3 (КАЛЕНДАРЬ): Заглушка
+                 ===================================================== -->
+            <section class="page-slide" data-index="3">
+                <div class="page-inner">
+                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                <rect x="4" y="5.5" width="16" height="14.5" rx="3.5" stroke="#0A0A0C" stroke-width="1.8"/>
+                                <path d="M8 3.5V6.5M16 3.5V6.5" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
+                                <path d="M4.5 10H19.5" stroke="#0A0A0C" stroke-width="1.6"/>
+                                <circle cx="8.5" cy="13.5" r="1" fill="#0A0A0C"/>
+                                <circle cx="12" cy="13.5" r="1" fill="#0A0A0C"/>
+                                <circle cx="15.5" cy="13.5" r="1" fill="#0A0A0C"/>
+                                <circle cx="8.5" cy="16.8" r="1" fill="#0A0A0C"/>
+                                <circle cx="12" cy="16.8" r="1" fill="#0A0A0C"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-bold mb-1.5">Расписание и События</h2>
+                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
+                            Заглушка раздела календаря. Свайпайте влево или вправо для перехода между вкладками.
+                        </p>
+                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
+                            Вернуться на главную
                         </button>
-                        <button onclick="triggerHaptic('notification', 'error')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(239, 68, 68, 0.14); color: #dc2626;">
-                            ✕ Error
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================
+                 СТРАНИЦА 4 (ЧАТ С ПЛЮСОМ): Заглушка
+                 ===================================================== -->
+            <section class="page-slide" data-index="4">
+                <div class="page-inner">
+                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 4C7.58172 4 4 7.35786 4 11.5C4 13.1955 4.59936 14.7596 5.61057 16.017L4.6 19.4L8.24852 18.4271C9.38314 18.7988 10.6632 19 12 19C16.4183 19 20 15.6421 20 11.5C20 7.35786 16.4183 4 12 4Z" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M12 8.7V14.3M9.2 11.5H14.8" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-lg font-bold mb-1.5">Чаты и Обращения</h2>
+                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
+                            Заглушка раздела сообщений. Здесь можно начать новый диалог или написать в поддержку.
+                        </p>
+                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
+                            Вернуться на главную
                         </button>
                     </div>
                 </div>
             </section>
-        </main>
 
-        <!-- ВКЛАДКА 2: Метрики размеров и безопасных зон -->
-        <main id="tab-metrics" class="tab-content space-y-5">
-            <section>
-                <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--tg-hint);">Размеры Viewport в реальном времени</h2>
-                <div class="tg-card">
-                    <div class="p-4 flex justify-between items-center">
-                        <span class="text-sm" style="color: var(--tg-hint);">Ширина экрана (innerWidth)</span>
-                        <span id="metric-width" class="text-sm font-semibold font-mono">— px</span>
-                    </div>
-                    <div class="tg-divider"></div>
-                    <div class="p-4 flex justify-between items-center">
-                        <span class="text-sm" style="color: var(--tg-hint);">Высота (viewportHeight)</span>
-                        <span id="metric-height" class="text-sm font-semibold font-mono">— px</span>
-                    </div>
-                    <div class="tg-divider"></div>
-                    <div class="p-4 flex justify-between items-center">
-                        <span class="text-sm" style="color: var(--tg-hint);">Стабильная высота (Stable)</span>
-                        <span id="metric-stable" class="text-sm font-semibold font-mono">— px</span>
-                    </div>
-                    <div class="tg-divider"></div>
-                    <div class="p-4 flex justify-between items-center">
-                        <span class="text-sm" style="color: var(--tg-hint);">Платформа и Версия SDK</span>
-                        <span id="metric-platform" class="text-sm font-semibold font-mono">—</span>
-                    </div>
-                </div>
-            </section>
-
-            <section>
-                <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--tg-hint);">Цветовая схема (Theme Params)</h2>
-                <div class="tg-card p-4 grid grid-cols-2 gap-3 text-xs">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg border border-black/10 shrink-0" style="background-color: var(--tg-bg);"></span>
-                        <div>
-                            <div class="font-medium">bg_color</div>
-                            <div id="color-bg" class="font-mono text-[11px]" style="color: var(--tg-hint);">#ffffff</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg border border-black/10 shrink-0" style="background-color: var(--tg-secondary-bg);"></span>
-                        <div>
-                            <div class="font-medium">secondary_bg</div>
-                            <div id="color-sec" class="font-mono text-[11px]" style="color: var(--tg-hint);">#f4f4f5</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg border border-black/10 shrink-0" style="background-color: var(--tg-button);"></span>
-                        <div>
-                            <div class="font-medium">button_color</div>
-                            <div id="color-btn" class="font-mono text-[11px]" style="color: var(--tg-hint);">#2481cc</div>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg border border-black/10 shrink-0" style="background-color: var(--tg-text);"></span>
-                        <div>
-                            <div class="font-medium">text_color</div>
-                            <div id="color-txt" class="font-mono text-[11px]" style="color: var(--tg-hint);">#18181b</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- Дублирующая нижняя кнопка (показывается автоматически, если открыто в обычном браузере вне TG) -->
-    <div id="web-fallback-footer" class="fixed bottom-0 left-0 right-0 p-4 border-t backdrop-blur-md transition-transform duration-300" 
-         style="background-color: color-mix(in srgb, var(--tg-section-bg) 85%, transparent); border-color: var(--tg-separator); padding-bottom: calc(16px + var(--safe-bottom));">
-        <div class="max-w-[600px] mx-auto">
-            <button id="web-main-btn" onclick="handleMainButtonClick()" class="tg-btn w-full py-3.5 text-sm shadow-lg">
-                Оплатить заказ • 990 ₽
-            </button>
         </div>
     </div>
 
+    <!-- =================================================================
+         ПЛАВАЮЩИЙ ТАБ-БАР (ТОЧНО КАК НА ФОТО)
+         ================================================================= -->
+    <div class="floating-tabbar-wrap">
+        <nav class="floating-tabbar" id="floating-tabbar" aria-label="Навигация">
+            <!-- Скользящая белая капсула активной вкладки -->
+            <div class="tab-active-pill" id="tab-active-pill"></div>
+
+            <!-- 1. Домик с улыбкой (Главная) -->
+            <button class="tab-item active" onclick="goToPage(0)" aria-label="Главная">
+                <!-- Залитая черная иконка (активная, как на фото) -->
+                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" fill="#0A0A0C"/>
+                    <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <!-- Контурная иконка (неактивная) -->
+                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
+                    <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <!-- 2. Бриллиант -->
+            <button class="tab-item" onclick="goToPage(1)" aria-label="Бонусы">
+                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
+                    <path d="M7.6 9.6L9.3 11.3" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
+                </svg>
+                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" fill="#0A0A0C"/>
+                    <path d="M7.6 9.6L9.3 11.3" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
+                </svg>
+            </button>
+
+            <!-- 3. Центральный синий круг с плюсом -->
+            <button class="tab-item" onclick="goToPage(2)" aria-label="Создать">
+                <div class="center-plus-circle">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </button>
+
+            <!-- 4. Календарь -->
+            <button class="tab-item" onclick="goToPage(3)" aria-label="Календарь">
+                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" stroke="#0A0A0C" stroke-width="1.85"/>
+                    <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
+                    <path d="M4.6 9.8H19.4" stroke="#0A0A0C" stroke-width="1.6"/>
+                    <circle cx="8.6" cy="13.2" r="1" fill="#0A0A0C"/>
+                    <circle cx="12" cy="13.2" r="1" fill="#0A0A0C"/>
+                    <circle cx="15.4" cy="13.2" r="1" fill="#0A0A0C"/>
+                    <circle cx="8.6" cy="16.4" r="1" fill="#0A0A0C"/>
+                    <circle cx="12" cy="16.4" r="1" fill="#0A0A0C"/>
+                </svg>
+                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" fill="#0A0A0C"/>
+                    <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
+                    <path d="M4.6 9.8H19.4" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <circle cx="8.6" cy="13.2" r="1" fill="#FFFFFF"/>
+                    <circle cx="12" cy="13.2" r="1" fill="#FFFFFF"/>
+                    <circle cx="15.4" cy="13.2" r="1" fill="#FFFFFF"/>
+                    <circle cx="8.6" cy="16.4" r="1" fill="#FFFFFF"/>
+                    <circle cx="12" cy="16.4" r="1" fill="#FFFFFF"/>
+                </svg>
+            </button>
+
+            <!-- 5. Облачко чата с плюсом -->
+            <button class="tab-item" onclick="goToPage(4)" aria-label="Чат">
+                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
+                    <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
+                </svg>
+                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" fill="#0A0A0C"/>
+                    <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
+                </svg>
+            </button>
+        </nav>
+    </div>
+
     <script>
-        // Инициализация объекта Telegram WebApp
         const tg = window.Telegram?.WebApp;
         const isTelegramEnv = Boolean(tg && tg.initData);
 
-        // Вспомогательная функция для показа красивого уведомления (вместо alert)
+        let currentPage = 0;
+        const totalPages = 5;
+
+        // Показ Toast
         let toastTimeout;
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -393,79 +631,160 @@
             clearTimeout(toastTimeout);
             toastTimeout = setTimeout(() => {
                 toast.classList.remove('show');
-            }, 2400);
+            }, 2200);
         }
 
-        // Запуск и настройка приложения при загрузке
+        // Переключение страниц (по клику на таб-бар или при свайпе)
+        function goToPage(index) {
+            if (index < 0) index = 0;
+            if (index >= totalPages) index = totalPages - 1;
+
+            if (currentPage !== index) {
+                triggerHaptic('selection');
+            }
+
+            currentPage = index;
+
+            // Сдвигаем трек со страницами
+            const track = document.getElementById('pages-track');
+            track.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
+            track.style.transform = `translateX(-${currentPage * 20}%)`;
+
+            // Двигаем белую капсулу в таб-баре
+            const pill = document.getElementById('tab-active-pill');
+            pill.style.transform = `translateX(${currentPage * 100}%)`;
+            // Скрываем белую подложку под центральной синей кнопкой (индекс 2), чтобы синий круг выглядел чисто как на фото
+            pill.style.opacity = currentPage === 2 ? '0' : '1';
+
+            // Обновляем активный класс кнопок таб-бара
+            const items = document.querySelectorAll('.tab-item');
+            items.forEach((btn, idx) => {
+                btn.classList.toggle('active', idx === currentPage);
+            });
+        }
+
+        // Поддержка горизонтального листания (свайпов пальцем)
+        function initSwipeNavigation() {
+            const viewport = document.getElementById('pages-viewport');
+            const track = document.getElementById('pages-track');
+            let startX = 0;
+            let startY = 0;
+            let deltaX = 0;
+            let isSwiping = false;
+            let isScrollingVertically = false;
+
+            viewport.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                startX = e.touches[0].clientX;
+                startY = e.touches[0].clientY;
+                deltaX = 0;
+                isSwiping = true;
+                isScrollingVertically = false;
+                track.style.transition = 'none';
+            }, { passive: true });
+
+            viewport.addEventListener('touchmove', (e) => {
+                if (!isSwiping || isScrollingVertically) return;
+                const currentX = e.touches[0].clientX;
+                const currentY = e.touches[0].clientY;
+                deltaX = currentX - startX;
+                const deltaY = currentY - startY;
+
+                // Если пользователь скроллит страницу вниз/вверх — отменяем горизонтальный свайп
+                if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaX) < 12) {
+                    isScrollingVertically = true;
+                    return;
+                }
+
+                // Сопротивление на краях (первая и последняя страница)
+                if ((currentPage === 0 && deltaX > 0) || (currentPage === totalPages - 1 && deltaX < 0)) {
+                    deltaX *= 0.3;
+                }
+
+                const basePercent = -currentPage * 20;
+                const movePercent = (deltaX / window.innerWidth) * 20;
+                track.style.transform = `translateX(${basePercent + movePercent}%)`;
+            }, { passive: true });
+
+            viewport.addEventListener('touchend', () => {
+                if (!isSwiping) return;
+                isSwiping = false;
+
+                if (!isScrollingVertically && Math.abs(deltaX) > 55) {
+                    if (deltaX < 0 && currentPage < totalPages - 1) {
+                        goToPage(currentPage + 1);
+                        return;
+                    } else if (deltaX > 0 && currentPage > 0) {
+                        goToPage(currentPage - 1);
+                        return;
+                    }
+                }
+                // Возврат на текущую страницу, если свайп был коротким
+                goToPage(currentPage);
+            });
+        }
+
+        // Переключение внутренних подвкладок на Главной
+        function switchSubTab(tabName, btnElement) {
+            triggerHaptic('selection');
+            document.getElementById('subtab-controls').classList.toggle('hidden', tabName !== 'controls');
+            document.getElementById('subtab-metrics').classList.toggle('hidden', tabName !== 'metrics');
+
+            document.querySelectorAll('.subtab-btn').forEach(btn => {
+                btn.classList.remove('bg-white', 'text-[#0A0A0C]', 'shadow-sm');
+                btn.classList.add('text-[#7C8087]');
+            });
+            btnElement.classList.add('bg-white', 'text-[#0A0A0C]', 'shadow-sm');
+            btnElement.classList.remove('text-[#7C8087]');
+        }
+
+        // Инициализация Telegram WebApp SDK
         function initApp() {
             if (tg) {
-                // Сообщаем Telegram, что приложение готово к отображению
                 tg.ready();
-                // Разворачиваем на всю высоту по умолчанию
                 tg.expand();
 
-                // Настраиваем нативную MainButton
-                tg.MainButton.setText('Оплатить заказ • 990 ₽');
-                tg.MainButton.show();
-                tg.MainButton.onClick(handleMainButtonClick);
+                // Устанавливаем цвет хедера и фона Telegram в тон нашего приложения (#EAEBEB)
+                if (tg.setHeaderColor) tg.setHeaderColor('#EAEBEB');
+                if (tg.setBackgroundColor) tg.setBackgroundColor('#EAEBEB');
 
-                // Подписываемся на изменение размеров экрана и темы
+                tg.MainButton.setText('Оплатить заказ • 990 ₽');
+                tg.MainButton.onClick(() => {
+                    triggerHaptic('notification', 'success');
+                    showToast('Действие MainButton выполнено!');
+                });
+
                 tg.onEvent('viewportChanged', updateMetrics);
-                tg.onEvent('themeChanged', updateThemeColors);
                 tg.onEvent('fullscreenChanged', () => {
                     document.getElementById('fullscreen-toggle').checked = tg.isFullscreen;
                     updateMetrics();
                 });
             }
 
-            // Если запущено внутри Telegram — скрываем веб-заглушку кнопки и подставляем данные юзера
             if (isTelegramEnv) {
-                document.getElementById('web-fallback-footer').style.display = 'none';
                 const envBadge = document.getElementById('env-badge');
                 envBadge.textContent = 'TELEGRAM';
-                envBadge.style.backgroundColor = 'color-mix(in srgb, var(--tg-button) 15%, transparent)';
-                envBadge.style.color = 'var(--tg-accent)';
+                envBadge.style.backgroundColor = 'rgba(8, 52, 244, 0.1)';
+                envBadge.style.color = 'var(--accent-blue)';
 
                 const user = tg.initDataUnsafe?.user;
                 if (user) {
                     const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
                     document.getElementById('user-name').textContent = fullName || 'Пользователь';
                     document.getElementById('user-username').textContent = `${user.username ? '@' + user.username : 'Без username'} • ID: ${user.id}`;
-                    
-                    // Инициалы для аватара
                     const initials = (user.first_name?.[0] || '') + (user.last_name?.[0] || '');
                     document.getElementById('user-avatar').textContent = initials.toUpperCase() || 'TG';
-
                     if (user.is_premium) {
                         document.getElementById('premium-badge').classList.remove('hidden');
                     }
                 }
             }
 
+            initSwipeNavigation();
             updateMetrics();
-            updateThemeColors();
             window.addEventListener('resize', updateMetrics);
         }
 
-        // Переключение табов
-        function switchTab(tabName, btnElement) {
-            triggerHaptic('selection');
-            
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.getElementById(`tab-${tabName}`).classList.add('active');
-
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.style.backgroundColor = 'transparent';
-                btn.style.color = 'var(--tg-hint)';
-                btn.classList.remove('shadow-sm');
-            });
-
-            btnElement.style.backgroundColor = 'var(--tg-section-bg)';
-            btnElement.style.color = 'var(--tg-text)';
-            btnElement.classList.add('shadow-sm');
-        }
-
-        // Развернуть окно (Expand)
         function expandApp() {
             triggerHaptic('impact', 'light');
             if (tg) {
@@ -476,58 +795,34 @@
             }
         }
 
-        // Переключение Fullscreen (Bot API 8.0+)
         function toggleFullscreen(enable) {
             triggerHaptic('impact', 'medium');
             if (!tg || !tg.requestFullscreen) {
-                showToast('Fullscreen API 8.0+ доступен в свежем клиенте TG');
+                showToast('Fullscreen API 8.0+ доступен в свежем TG');
                 document.getElementById('fullscreen-toggle').checked = false;
                 return;
             }
-            if (enable) {
-                tg.requestFullscreen();
-            } else {
-                tg.exitFullscreen();
-            }
+            enable ? tg.requestFullscreen() : tg.exitFullscreen();
         }
 
-        // Управление видимостью MainButton
         function toggleMainButton(visible) {
             triggerHaptic('selection');
             if (isTelegramEnv && tg?.MainButton) {
                 visible ? tg.MainButton.show() : tg.MainButton.hide();
             } else {
-                const footer = document.getElementById('web-fallback-footer');
-                footer.style.transform = visible ? 'translateY(0)' : 'translateY(120%)';
+                showToast(visible ? 'MainButton показана (в TG)' : 'MainButton скрыта');
             }
         }
 
-        // Изменение текста MainButton
         function updateMainButtonText() {
             triggerHaptic('notification', 'success');
             const newText = document.getElementById('mainbtn-input').value.trim() || 'Продолжить';
             if (tg?.MainButton) {
                 tg.MainButton.setText(newText);
             }
-            document.getElementById('web-main-btn').textContent = newText;
             showToast('Текст кнопки обновлен');
         }
 
-        // Обработка нажатия на MainButton
-        function handleMainButtonClick() {
-            triggerHaptic('notification', 'success');
-            if (tg?.MainButton && isTelegramEnv) {
-                tg.MainButton.showProgress();
-                setTimeout(() => {
-                    tg.MainButton.hideProgress();
-                    showToast('Действие MainButton выполнено!');
-                }, 800);
-            } else {
-                showToast('Нажата главная кнопка!');
-            }
-        }
-
-        // Вызов тактильного отклика (HapticFeedback)
         function triggerHaptic(type, style) {
             if (tg?.HapticFeedback) {
                 if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
@@ -539,29 +834,13 @@
             }
         }
 
-        // Обновление метрик размеров экрана
         function updateMetrics() {
             document.getElementById('metric-width').textContent = `${window.innerWidth} px`;
-            
-            const vHeight = tg?.viewportHeight ? `${Math.round(tg.viewportHeight)} px` : `${window.innerHeight} px`;
-            const sHeight = tg?.viewportStableHeight ? `${Math.round(tg.viewportStableHeight)} px` : `${window.innerHeight} px`;
-            const platform = tg?.platform ? `${tg.platform} (v${tg.version || '?'})` : 'Browser';
-
-            document.getElementById('metric-height').textContent = vHeight;
-            document.getElementById('metric-stable').textContent = sHeight;
-            document.getElementById('metric-platform').textContent = platform;
+            document.getElementById('metric-height').textContent = tg?.viewportHeight ? `${Math.round(tg.viewportHeight)} px` : `${window.innerHeight} px`;
+            document.getElementById('metric-stable').textContent = tg?.viewportStableHeight ? `${Math.round(tg.viewportStableHeight)} px` : `${window.innerHeight} px`;
+            document.getElementById('metric-platform').textContent = tg?.platform ? `${tg.platform} (v${tg.version || '?'})` : 'Browser';
         }
 
-        // Отображение текущих цветов темы
-        function updateThemeColors() {
-            const styles = getComputedStyle(document.documentElement);
-            document.getElementById('color-bg').textContent = styles.getPropertyValue('--tg-bg').trim();
-            document.getElementById('color-sec').textContent = styles.getPropertyValue('--tg-secondary-bg').trim();
-            document.getElementById('color-btn').textContent = styles.getPropertyValue('--tg-button').trim();
-            document.getElementById('color-txt').textContent = styles.getPropertyValue('--tg-text').trim();
-        }
-
-        // Старт после загрузки DOM
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
