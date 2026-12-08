@@ -18,7 +18,6 @@
 
     <style>
         :root {
-            /* Цвета подогнаны 1-в-1 под референс */
             --app-bg: #EAEBEB;
             --card-bg: #FFFFFF;
             --ink-black: #0A0A0C;
@@ -58,13 +57,13 @@
 
         .pages-track {
             display: flex;
-            width: 500%; /* 5 страниц по 100% */
+            width: 500%;
             transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
 
         .page-slide {
-            width: 20%; /* 1/5 от 500% = 100vw */
+            width: 20%;
             flex-shrink: 0;
             padding-top: calc(16px + var(--safe-top));
             padding-bottom: calc(116px + var(--safe-bottom));
@@ -155,7 +154,7 @@
         }
 
         /* =========================================================
-           ТОЧНАЯ КОПИЯ ПЛАВАЮЩЕГО ТАБ-БАРА С ФОТО
+           ПЛАВАЮЩИЙ ТАБ-БАР
            ========================================================= */
         .floating-tabbar-wrap {
             position: fixed;
@@ -176,15 +175,13 @@
             max-width: 390px;
             height: 68px;
             border-radius: 999px;
-            /* Стеклянный полупрозрачный эффект как на референсе */
             background: linear-gradient(
                 180deg,
-                rgba(247, 248, 248, 0.82) 0%,
-                rgba(235, 236, 237, 0.72) 100%
+                rgba(247, 248, 248, 0.85) 0%,
+                rgba(235, 236, 237, 0.78) 100%
             );
             backdrop-filter: blur(22px) saturate(160%);
             -webkit-backdrop-filter: blur(22px) saturate(160%);
-            /* Внешняя мягкая тень + внутренний белый ободок */
             box-shadow:
                 0 10px 28px rgba(0, 0, 0, 0.065),
                 0 2px 6px rgba(0, 0, 0, 0.03),
@@ -197,20 +194,26 @@
             padding: 6px;
         }
 
-        /* Белая скользящая капсула (пилюля) под активным табом */
+        /* Белая скользящая капсула (пилюля) */
         .tab-active-pill {
             position: absolute;
             top: 6px;
+            bottom: 6px;
             left: 6px;
-            height: 54px;
-            /* Ширина 1/5 от (100% - 12px отступов) */
             width: calc((100% - 12px) / 5);
             background: #FFFFFF;
             border-radius: 999px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+            transition: transform 0.34s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.16s ease;
             z-index: 1;
             pointer-events: none;
+        }
+
+        .floating-tabbar.is-expanded .tab-active-pill {
+            opacity: 0;
         }
 
         .tab-item {
@@ -225,29 +228,145 @@
             cursor: pointer;
             padding: 0;
             color: var(--ink-black);
-            transition: transform 0.15s ease;
+            transition: transform 0.15s ease, opacity 0.16s ease;
         }
 
-        .tab-item:active {
+        .floating-tabbar.is-expanded .tab-item:not(.tab-plus-slot) {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Исключаем центральный слот из scale при нажатии, чтобы не искривлялся позиционированный внутри кружок */
+        .tab-item:not(.tab-plus-slot):active {
             transform: scale(0.92);
         }
 
-        /* Центральная синяя кнопка с плюсом */
-        .center-plus-circle {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
+        .tab-plus-slot {
+            position: static;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Сам синий кружок, расширяющийся по бокам таб-бара через left/right и top/bottom */
+        .plus-morph-btn {
+            pointer-events: auto;
+            position: absolute;
+            top: 8px;
+            bottom: 8px;
+            left: calc(50% - 25px);
+            right: calc(50% - 25px);
+            border-radius: 999px;
             background-color: var(--accent-blue);
+            box-shadow: 0 4px 14px rgba(8, 52, 244, 0.32);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 14px rgba(8, 52, 244, 0.32);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+            overflow: hidden;
+            cursor: pointer;
+            transform: translateZ(0);
+            will-change: left, right, top, bottom, transform;
+            transition:
+                left 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                right 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.3s ease,
+                transform 0.14s ease;
         }
 
-        .tab-item.active .center-plus-circle {
-            transform: scale(1.06);
-            box-shadow: 0 6px 18px rgba(8, 52, 244, 0.42);
+        /* Плавное нажатие только когда кнопка в состоянии кружка */
+        .floating-tabbar:not(.is-expanded) .plus-morph-btn:active {
+            transform: scale(0.92) translateZ(0);
+        }
+
+        /* Состояние раскрытия на весь таб-бар */
+        .floating-tabbar.is-expanded .plus-morph-btn {
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            right: 5px;
+            box-shadow: 0 8px 22px rgba(8, 52, 244, 0.36);
+            cursor: default;
+        }
+
+        /* Иконка '+' строго по центру */
+        .plus-icon-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.14s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+
+        .floating-tabbar.is-expanded .plus-icon-wrap {
+            opacity: 0;
+            transform: rotate(90deg) scale(0.6);
+        }
+
+        /* Внутренний слой раскрытой кнопки с фиксированной шириной, чтобы контент не дёргался при изменении ширины */
+        .expanded-cta-content {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 360px;
+            max-width: calc(100vw - 40px);
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease 0.1s;
+        }
+
+        .floating-tabbar.is-expanded .expanded-cta-content {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .expanded-cta-submit {
+            flex: 1;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: #FFFFFF;
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            padding-left: 40px;
+            transition: opacity 0.15s ease;
+        }
+
+        .expanded-cta-submit:active {
+            opacity: 0.8;
+        }
+
+        .expanded-cta-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        .expanded-cta-close:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 0.28);
         }
 
         /* Переключение заливки иконок для активного состояния */
@@ -299,7 +418,7 @@
         <div class="pages-track" id="pages-track">
 
             <!-- =====================================================
-                 СТРАНИЦА 0 (ГЛАВНАЯ — ДОМИК): Основной функционал
+                 СТРАНИЦА 0 (ГЛАВНАЯ — ДОМИК)
                  ===================================================== -->
             <section class="page-slide" data-index="0">
                 <div class="page-inner space-y-5">
@@ -458,23 +577,39 @@
             </section>
 
             <!-- =====================================================
-                 СТРАНИЦА 2 (ЦЕНТРАЛЬНЫЙ ПЛЮС): Заглушка действия
+                 СТРАНИЦА 2 (ЦЕНТРАЛЬНЫЙ ПЛЮС): Экран создания
                  ===================================================== -->
             <section class="page-slide" data-index="2">
                 <div class="page-inner">
-                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4 shadow-md" style="background-color: var(--accent-blue);">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
+                    <div class="tg-card p-6 space-y-4 min-h-[62vh] flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="text-lg font-bold">Новая запись</h2>
+                                <button onclick="closeCreateMode()" class="text-xs font-semibold px-3 py-1.5 rounded-full" style="background-color: #F2F3F5; color: var(--ink-muted);">
+                                    Закрыть
+                                </button>
+                            </div>
+                            <p class="text-xs" style="color: var(--ink-muted);">
+                                Синий кружок увеличился до размеров таб-бара. Нажмите кнопку внизу для сохранения или крестик справа для возврата.
+                            </p>
+                            <div class="space-y-3 pt-2">
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-muted);">Название</label>
+                                    <input id="create-title-input" type="text" placeholder="Например: Встреча с командой" 
+                                           class="w-full text-sm px-3.5 py-3 rounded-xl outline-none"
+                                           style="background-color: #F5F6F7; color: var(--ink-black);">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold mb-1.5" style="color: var(--ink-muted);">Заметка</label>
+                                    <textarea rows="3" placeholder="Добавьте описание..." 
+                                              class="w-full text-sm px-3.5 py-3 rounded-xl outline-none resize-none"
+                                              style="background-color: #F5F6F7; color: var(--ink-black);"></textarea>
+                                </div>
+                            </div>
                         </div>
-                        <h2 class="text-lg font-bold mb-1.5">Быстрое создание</h2>
-                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
-                            Экран добавления новой записи, заявки или задачи по нажатию центральной кнопки.
-                        </p>
-                        <button onclick="showToast('Тестовое действие выполнено!')" class="tg-btn px-5 py-2.5 text-xs">
-                            Создать тестовую запись
-                        </button>
+                        <div class="pt-4 text-center">
+                            <span class="text-xs" style="color: var(--ink-muted);">Нажмите синюю кнопку внизу для подтверждения</span>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -535,22 +670,21 @@
     </div>
 
     <!-- =================================================================
-         ПЛАВАЮЩИЙ ТАБ-БАР (ТОЧНО КАК НА ФОТО)
+         ПЛАВАЮЩИЙ ТАБ-БАР
          ================================================================= -->
     <div class="floating-tabbar-wrap">
         <nav class="floating-tabbar" id="floating-tabbar" aria-label="Навигация">
+            
             <!-- Скользящая белая капсула активной вкладки -->
             <div class="tab-active-pill" id="tab-active-pill"></div>
 
-            <!-- 1. Домик с улыбкой (Главная) -->
+            <!-- 1. Домик с улыбкой -->
             <button class="tab-item active" onclick="goToPage(0)" aria-label="Главная">
-                <!-- Залитая черная иконка (активная, как на фото) -->
-                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" fill="#0A0A0C"/>
-                    <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
-                <!-- Контурная иконка (неактивная) -->
-                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
                     <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
@@ -558,28 +692,43 @@
 
             <!-- 2. Бриллиант -->
             <button class="tab-item" onclick="goToPage(1)" aria-label="Бонусы">
-                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
                     <path d="M7.6 9.6L9.3 11.3" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
-                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" fill="#0A0A0C"/>
                     <path d="M7.6 9.6L9.3 11.3" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
             </button>
 
-            <!-- 3. Центральный синий круг с плюсом -->
-            <button class="tab-item" onclick="goToPage(2)" aria-label="Создать">
-                <div class="center-plus-circle">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
+            <!-- 3. Слот центральной синей кнопки '+' -->
+            <div class="tab-item tab-plus-slot">
+                <div class="plus-morph-btn" onclick="handlePlusClick()" role="button" tabindex="0" aria-label="Создать">
+                    <span class="plus-icon-wrap">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <div class="expanded-cta-content" onclick="event.stopPropagation()">
+                        <button class="expanded-cta-submit" onclick="submitCreateAction()">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                                <path d="M5 13L9 17L19 7" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Создать запись</span>
+                        </button>
+                        <button class="expanded-cta-close" onclick="closeCreateMode()" aria-label="Отмена">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+                                <path d="M18 6L6 18M6 6L18 18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </button>
+            </div>
 
             <!-- 4. Календарь -->
             <button class="tab-item" onclick="goToPage(3)" aria-label="Календарь">
-                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" stroke="#0A0A0C" stroke-width="1.85"/>
                     <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
                     <path d="M4.6 9.8H19.4" stroke="#0A0A0C" stroke-width="1.6"/>
@@ -589,7 +738,7 @@
                     <circle cx="8.6" cy="16.4" r="1" fill="#0A0A0C"/>
                     <circle cx="12" cy="16.4" r="1" fill="#0A0A0C"/>
                 </svg>
-                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" fill="#0A0A0C"/>
                     <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
                     <path d="M4.6 9.8H19.4" stroke="#FFFFFF" stroke-width="1.5"/>
@@ -603,11 +752,11 @@
 
             <!-- 5. Облачко чата с плюсом -->
             <button class="tab-item" onclick="goToPage(4)" aria-label="Чат">
-                <svg class="icon-outline" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
                     <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
-                <svg class="icon-filled" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
                     <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" fill="#0A0A0C"/>
                     <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
                 </svg>
@@ -620,6 +769,8 @@
         const isTelegramEnv = Boolean(tg && tg.initData);
 
         let currentPage = 0;
+        let previousPage = 0;
+        let pillAnchorPage = 0;
         const totalPages = 5;
 
         // Показ Toast
@@ -634,33 +785,73 @@
             }, 2200);
         }
 
-        // Переключение страниц (по клику на таб-бар или при свайпе)
+        // Нажатие на сам синий кружок '+'
+        function handlePlusClick() {
+            if (currentPage === 2) return;
+            goToPage(2);
+        }
+
+        // Переключение страниц
         function goToPage(index) {
             if (index < 0) index = 0;
             if (index >= totalPages) index = totalPages - 1;
 
             if (currentPage !== index) {
+                if (index === 2 && currentPage !== 2) {
+                    previousPage = currentPage;
+                }
                 triggerHaptic('selection');
             }
 
             currentPage = index;
 
-            // Сдвигаем трек со страницами
             const track = document.getElementById('pages-track');
             track.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
-            track.style.transform = `translateX(-${currentPage * 20}%)`;
+            track.style.transform = `translate3d(-${currentPage * 20}%, 0, 0)`;
 
-            // Двигаем белую капсулу в таб-баре
-            const pill = document.getElementById('tab-active-pill');
-            pill.style.transform = `translateX(${currentPage * 100}%)`;
-            // Скрываем белую подложку под центральной синей кнопкой (индекс 2), чтобы синий круг выглядел чисто как на фото
-            pill.style.opacity = currentPage === 2 ? '0' : '1';
+            // Белая капсула остаётся на предыдущей вкладке при нажатии '+'
+            if (currentPage !== 2) {
+                pillAnchorPage = currentPage;
+                updatePillPosition(pillAnchorPage);
+            }
 
-            // Обновляем активный класс кнопок таб-бара
+            // Переключаем состояние расширения самого кружка '+'
+            const tabbar = document.getElementById('floating-tabbar');
+            tabbar.classList.toggle('is-expanded', currentPage === 2);
+
             const items = document.querySelectorAll('.tab-item');
             items.forEach((btn, idx) => {
                 btn.classList.toggle('active', idx === currentPage);
             });
+        }
+
+        // Позиция белой капсулы в целых пикселях
+        function updatePillPosition(targetIndex = pillAnchorPage) {
+            const tabbar = document.getElementById('floating-tabbar');
+            const pill = document.getElementById('tab-active-pill');
+            if (!tabbar || !pill) return;
+
+            const innerWidth = tabbar.clientWidth - 12;
+            const slotWidth = innerWidth / totalPages;
+            const targetX = Math.round(targetIndex * slotWidth);
+
+            pill.style.width = `${Math.round(slotWidth)}px`;
+            pill.style.transform = `translate3d(${targetX}px, 0, 0)`;
+        }
+
+        // Закрыть режим создания и вернуть кружок обратно
+        function closeCreateMode() {
+            goToPage(previousPage === 2 ? 0 : previousPage);
+        }
+
+        // Подтверждение в расширенной кнопке
+        function submitCreateAction() {
+            triggerHaptic('notification', 'success');
+            const input = document.getElementById('create-title-input');
+            const title = input?.value.trim();
+            showToast(title ? `Создано: «${title}»` : 'Новая запись создана!');
+            if (input) input.value = '';
+            closeCreateMode();
         }
 
         // Поддержка горизонтального листания (свайпов пальцем)
@@ -690,20 +881,18 @@
                 deltaX = currentX - startX;
                 const deltaY = currentY - startY;
 
-                // Если пользователь скроллит страницу вниз/вверх — отменяем горизонтальный свайп
                 if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaX) < 12) {
                     isScrollingVertically = true;
                     return;
                 }
 
-                // Сопротивление на краях (первая и последняя страница)
                 if ((currentPage === 0 && deltaX > 0) || (currentPage === totalPages - 1 && deltaX < 0)) {
                     deltaX *= 0.3;
                 }
 
                 const basePercent = -currentPage * 20;
                 const movePercent = (deltaX / window.innerWidth) * 20;
-                track.style.transform = `translateX(${basePercent + movePercent}%)`;
+                track.style.transform = `translate3d(${basePercent + movePercent}%, 0, 0)`;
             }, { passive: true });
 
             viewport.addEventListener('touchend', () => {
@@ -719,7 +908,6 @@
                         return;
                     }
                 }
-                // Возврат на текущую страницу, если свайп был коротким
                 goToPage(currentPage);
             });
         }
@@ -744,7 +932,6 @@
                 tg.ready();
                 tg.expand();
 
-                // Устанавливаем цвет хедера и фона Telegram в тон нашего приложения (#EAEBEB)
                 if (tg.setHeaderColor) tg.setHeaderColor('#EAEBEB');
                 if (tg.setBackgroundColor) tg.setBackgroundColor('#EAEBEB');
 
@@ -781,8 +968,12 @@
             }
 
             initSwipeNavigation();
+            updatePillPosition(0);
             updateMetrics();
-            window.addEventListener('resize', updateMetrics);
+            window.addEventListener('resize', () => {
+                updatePillPosition(pillAnchorPage);
+                updateMetrics();
+            });
         }
 
         function expandApp() {
