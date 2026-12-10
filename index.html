@@ -1,1280 +1,1206 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Telegram Mini App</title>
-    
-    <!-- Telegram WebApp SDK -->
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Шрифт Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Crypto Wallet — Telegram Mini App</title>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-primary: #FFFFFF;
+      --bg-secondary: #F3F4F6;
+      --brand-blue: #3325F5;
+      --brand-blue-hover: #281CE0;
+      --text-primary: #0F172A;
+      --text-secondary: #6B7280;
+      --green-accent: #16A34A;
+      --red-accent: #EF4444;
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-    <style>
-        :root {
-            --app-bg: #EAEBEB;
-            --card-bg: #FFFFFF;
-            --ink-black: #0A0A0C;
-            --ink-muted: #7C8087;
-            --accent-blue: #0834F4;
-            --separator: rgba(0, 0, 0, 0.06);
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
+    }
 
-            /* Safe Areas для Telegram (Bot API 8.0+) */
-            --safe-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
-            --safe-bottom: calc(var(--tg-safe-area-inset-bottom, 0px) + var(--tg-content-safe-area-inset-bottom, 0px));
-            --safe-left: calc(var(--tg-safe-area-inset-left, 0px) + var(--tg-content-safe-area-inset-left, 0px));
-            --safe-right: calc(var(--tg-safe-area-inset-right, 0px) + var(--tg-content-safe-area-inset-right, 0px));
-        }
+    body {
+      background-color: #EEF0F4;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+    }
 
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-            user-select: none;
-        }
+    /* Контейнер мобильного приложения строго по центру */
+    .app,
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-primary);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(15, 23, 42, 0.06);
+      overflow-x: hidden;
+    }
 
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--app-bg);
-            color: var(--ink-black);
-            margin: 0;
-            padding: 0;
-            min-height: var(--tg-viewport-stable-height, 100vh);
-            overflow-x: hidden;
-        }
+    /* Скрытие скроллбара для чистого мобильного вида */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
 
-        /* Свайп-контейнер страниц */
-        .pages-viewport {
-            width: 100%;
-            overflow: hidden;
-            position: relative;
-        }
+    /* Нажатие кнопок в стиле iOS */
+    .ios-press {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease;
+    }
+    .ios-press:active {
+      transform: scale(0.95);
+    }
 
-        .pages-track {
-            display: flex;
-            width: 500%;
-            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform;
-        }
+    /* ============================================================
+       ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (iOS 26 / Liquid Glass Style)
+       ============================================================ */
+    .floating-tabbar-wrapper {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom, 16px));
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: calc(100% - 32px);
+      max-width: 398px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
 
-        .page-slide {
-            width: 20%;
-            flex-shrink: 0;
-            padding-top: calc(16px + var(--safe-top));
-            padding-bottom: calc(116px + var(--safe-bottom));
-            padding-left: calc(16px + var(--safe-left));
-            padding-right: calc(16px + var(--safe-right));
-        }
+    /* Левая основная пилюля с 3 вкладками */
+    .glass-pill-nav {
+      pointer-events: auto;
+      flex: 1;
+      height: 58px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.08),
+        0 2px 8px rgba(15, 23, 42, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      padding: 4px;
+      position: relative;
+    }
 
-        .page-inner {
-            max-width: 560px;
-            margin: 0 auto;
-        }
+    /* Плавающий индикатор активной вкладки внутри пилюли */
+    .tab-active-pill {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      background: rgba(235, 237, 240, 0.92);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.03);
+      transition: transform 0.34s cubic-bezier(0.32, 1.18, 0.45, 1);
+      z-index: 1;
+    }
 
-        /* Карточки */
-        .tg-card {
-            background-color: var(--card-bg);
-            border-radius: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.025);
-            overflow: hidden;
-        }
+    .nav-tab-btn {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #1E293B;
+      border-radius: 999px;
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .nav-tab-btn:active {
+      transform: scale(0.92);
+    }
+    .nav-tab-btn.active {
+      color: #0F172A;
+    }
 
-        .tg-divider {
-            height: 1px;
-            background-color: var(--separator);
-            margin-left: 16px;
-        }
+    /* Правая отдельная круглая кнопка поиска */
+    .glass-search-btn {
+      pointer-events: auto;
+      width: 58px;
+      height: 58px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.08),
+        0 2px 8px rgba(15, 23, 42, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #111827;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .glass-search-btn:active {
+      transform: scale(0.92);
+      background: rgba(243, 244, 246, 0.95);
+    }
 
-        .tg-btn {
-            background-color: var(--accent-blue);
-            color: #ffffff;
-            border-radius: 14px;
-            font-weight: 600;
-            transition: transform 0.12s ease, opacity 0.15s ease;
-        }
-        .tg-btn:active {
-            transform: scale(0.97);
-            opacity: 0.9;
-        }
+    /* Нижний градиентный фейд под таббаром для плавного ухода контента */
+    .bottom-fade-mask {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 430px;
+      height: 92px;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 25%, rgba(255, 255, 255, 0));
+      pointer-events: none;
+      z-index: 30;
+    }
 
-        .tg-btn-secondary {
-            background-color: rgba(8, 52, 244, 0.08);
-            color: var(--accent-blue);
-            border-radius: 14px;
-            font-weight: 600;
-            transition: transform 0.12s ease, background-color 0.15s ease;
-        }
-        .tg-btn-secondary:active {
-            transform: scale(0.97);
-            background-color: rgba(8, 52, 244, 0.14);
-        }
+    /* Модальные окна / Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
 
-        /* Переключатель (Toggle Switch) */
-        .tg-switch {
-            position: relative;
-            display: inline-block;
-            width: 48px;
-            height: 28px;
-        }
-        .tg-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-        .tg-slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #DCDFE3;
-            transition: .25s;
-            border-radius: 28px;
-        }
-        .tg-slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 3px;
-            bottom: 3px;
-            background-color: #ffffff;
-            transition: .25s;
-            border-radius: 50%;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.16);
-        }
-        input:checked + .tg-slider {
-            background-color: var(--accent-blue);
-        }
-        input:checked + .tg-slider:before {
-            transform: translateX(20px);
-        }
-
-        /* =========================================================
-           ЗАТЕМНЕНИЕ ФОНА ПОД РАСКРЫТЫМ ТАБ-БАРОМ
-           ========================================================= */
-        .sheet-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 10, 12, 0.16);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
-            z-index: 85;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .sheet-backdrop.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* =========================================================
-           ПЛАВАЮЩИЙ ТАБ-БАР, РАСКРЫВАЮЩИЙСЯ В КАРТОЧКУ (КАК НА ФОТО)
-           ========================================================= */
-        .floating-tabbar-wrap {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: calc(16px + var(--safe-bottom));
-            z-index: 90;
-            display: flex;
-            justify-content: center;
-            padding: 0 14px;
-            pointer-events: none;
-        }
-
-        .floating-tabbar {
-            pointer-events: auto;
-            position: relative;
-            width: 100%;
-            max-width: 390px;
-            height: 68px;
-            border-radius: 34px;
-            background: linear-gradient(
-                180deg,
-                rgba(252, 252, 253, 0.90) 0%,
-                rgba(241, 242, 244, 0.86) 100%
-            );
-            backdrop-filter: blur(26px) saturate(175%);
-            -webkit-backdrop-filter: blur(26px) saturate(175%);
-            box-shadow:
-                0 12px 32px rgba(0, 0, 0, 0.075),
-                0 2px 6px rgba(0, 0, 0, 0.03),
-                inset 0 1.5px 2px rgba(255, 255, 255, 0.98),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.65);
-            border: 1px solid rgba(255, 255, 255, 0.85);
-            overflow: hidden;
-            will-change: height, border-radius, background, box-shadow;
-            transition:
-                height 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                border-radius 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                background 0.35s ease,
-                box-shadow 0.35s ease;
-        }
-
-        /* Раскрытое состояние таб-бара вверх в большую карточку как на фото */
-        .floating-tabbar.is-expanded {
-            height: 312px;
-            border-radius: 38px;
-            background: linear-gradient(
-                180deg,
-                rgba(255, 255, 255, 0.96) 0%,
-                rgba(246, 247, 249, 0.95) 100%
-            );
-            box-shadow:
-                0 22px 48px rgba(0, 0, 0, 0.14),
-                0 4px 12px rgba(0, 0, 0, 0.05),
-                inset 0 2px 3px rgba(255, 255, 255, 1),
-                inset 0 -1.5px 3px rgba(0, 0, 0, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.95);
-        }
-
-        /* Верхняя область конструктора внутри раскрытой карточки */
-        .sheet-builder-body {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 68px; /* Оставляем ровно место под нижнюю кнопку размеров таб-бара */
-            padding: 30px 24px 14px 24px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            opacity: 0;
-            transform: translateY(18px) scale(0.97);
-            pointer-events: none;
-            transition:
-                opacity 0.24s ease,
-                transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        /* Серая полоска-индикатор сверху карточки (drag handle) */
-        .sheet-grabber {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            width: 38px;
-            height: 4.5px;
-            border-radius: 999px;
-            background-color: rgba(10, 10, 12, 0.2);
-            transform: translateX(-50%) scaleX(0.6);
-            opacity: 0;
-            z-index: 10;
-            pointer-events: none;
-            transition:
-                opacity 0.22s ease,
-                transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .floating-tabbar.is-expanded .sheet-grabber {
-            opacity: 1;
-            transform: translateX(-50%) scaleX(1);
-            transition-delay: 0.08s;
-        }
-
-        .floating-tabbar.is-expanded .sheet-builder-body {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            pointer-events: auto;
-            transition-delay: 0.08s;
-        }
-
-        /* Крупная типографика в стиле фото-референса */
-        .builder-line {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 24px;
-            line-height: 1.32;
-            font-weight: 600;
-            letter-spacing: -0.025em;
-        }
-
-        .builder-muted {
-            color: #9DA2AA;
-            font-weight: 500;
-        }
-
-        .builder-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: var(--ink-black);
-            background: rgba(10, 10, 12, 0.045);
-            padding: 3px 11px;
-            border-radius: 14px;
-            cursor: pointer;
-            transition: transform 0.14s ease, background-color 0.16s ease;
-        }
-
-        .builder-chip:active {
-            transform: scale(0.95);
-            background: rgba(8, 52, 244, 0.1);
-        }
-
-        .builder-inline-input {
-            width: 100%;
-            margin-top: 12px;
-            font-size: 14px;
-            font-weight: 500;
-            padding: 10px 14px;
-            border-radius: 14px;
-            background: rgba(10, 10, 12, 0.04);
-            color: var(--ink-black);
-            border: 1px solid transparent;
-            outline: none;
-            user-select: text;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
-        }
-
-        .builder-inline-input:focus {
-            background: #FFFFFF;
-            border-color: rgba(8, 52, 244, 0.35);
-        }
-
-        /* Нижняя фиксированная полоса высотой 68px (размеры прошлого таб-бара) */
-        .tabbar-bottom-dock {
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 68px;
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            align-items: center;
-            padding: 6px;
-        }
-
-        /* Белая скользящая капсула (пилюля) */
-        .tab-active-pill {
-            position: absolute;
-            top: 6px;
-            bottom: 6px;
-            left: 6px;
-            width: calc((100% - 12px) / 5);
-            background: #FFFFFF;
-            border-radius: 999px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-            transform: translate3d(0, 0, 0);
-            backface-visibility: hidden;
-            will-change: transform, opacity;
-            transition: transform 0.34s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.16s ease;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .floating-tabbar.is-expanded .tab-active-pill {
-            opacity: 0;
-        }
-
-        .tab-item {
-            position: relative;
-            z-index: 2;
-            height: 54px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            padding: 0;
-            color: var(--ink-black);
-            transition: transform 0.15s ease, opacity 0.16s ease;
-        }
-
-        .floating-tabbar.is-expanded .tab-item:not(.tab-plus-slot) {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .tab-item:not(.tab-plus-slot):active {
-            transform: scale(0.92);
-        }
-
-        .tab-plus-slot {
-            position: static;
-            z-index: 5;
-            pointer-events: none;
-        }
-
-        /* Синий кружок, расширяющийся строго в пределах нижнего таб-бара (высота 56px, отступы 6px) */
-        .plus-morph-btn {
-            pointer-events: auto;
-            position: absolute;
-            top: 8px;
-            bottom: 8px;
-            left: calc(50% - 25px);
-            right: calc(50% - 25px);
-            border-radius: 999px;
-            background-color: var(--accent-blue);
-            box-shadow: 0 4px 14px rgba(8, 52, 244, 0.32);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            cursor: pointer;
-            transform: translateZ(0);
-            will-change: left, right, top, bottom, transform;
-            transition:
-                left 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                right 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                top 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                box-shadow 0.3s ease,
-                transform 0.14s ease;
-        }
-
-        .floating-tabbar:not(.is-expanded) .plus-morph-btn:active {
-            transform: scale(0.92) translateZ(0);
-        }
-
-        /* В раскрытом виде кнопка остаётся внизу карточки в размерах прошлого таб-бара */
-        .floating-tabbar.is-expanded .plus-morph-btn {
-            top: 6px;
-            bottom: 6px;
-            left: 6px;
-            right: 6px;
-            box-shadow: 0 6px 20px rgba(8, 52, 244, 0.28);
-            cursor: default;
-        }
-
-        /* Иконка '+' строго по центру */
-        .plus-icon-wrap {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.14s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
-            pointer-events: none;
-        }
-
-        .floating-tabbar.is-expanded .plus-icon-wrap {
-            opacity: 0;
-            transform: rotate(90deg) scale(0.6);
-        }
-
-        /* Внутренний слой раскрытой нижней кнопки */
-        .expanded-cta-content {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.18s ease 0.12s;
-        }
-
-        .floating-tabbar.is-expanded .expanded-cta-content {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .expanded-cta-submit {
-            width: 100%;
-            height: 100%;
-            border: none;
-            background: transparent;
-            color: #FFFFFF;
-            font-size: 16px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            cursor: pointer;
-            transition: opacity 0.15s ease, transform 0.14s ease;
-        }
-
-        .expanded-cta-submit:active {
-            opacity: 0.85;
-            transform: scale(0.98);
-        }
-
-        /* Переключение заливки иконок для активного состояния */
-        .tab-item .icon-filled {
-            display: none;
-        }
-        .tab-item .icon-outline {
-            display: block;
-        }
-        .tab-item.active .icon-filled {
-            display: block;
-        }
-        .tab-item.active .icon-outline {
-            display: none;
-        }
-
-        /* Всплывающее уведомление */
-        .toast {
-            position: fixed;
-            top: calc(16px + var(--safe-top));
-            left: 50%;
-            transform: translateX(-50%) translateY(-130%);
-            background-color: #FFFFFF;
-            color: var(--ink-black);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            padding: 10px 18px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 500;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
-            z-index: 120;
-            opacity: 0;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-            white-space: nowrap;
-        }
-        .toast.show {
-            transform: translateX(-50%) translateY(0);
-            opacity: 1;
-        }
-    </style>
+    /* Анимация переключения вкладок */
+    .tab-view {
+      animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <!-- Уведомление -->
-    <div id="toast" class="toast">Уведомление</div>
+  <!-- Основной контейнер мобильного приложения -->
+  <div class="app app-shell">
 
-    <!-- Затемнение при раскрытии карточки таб-бара -->
-    <div id="sheet-backdrop" class="sheet-backdrop" onclick="closeCreateMode()"></div>
+    <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ (КОШЕЛЕК) ==================== -->
+    <main id="view-home" class="tab-view flex-1 px-4 pt-3 pb-32">
+      
+      <!-- Верхний хедер -->
+      <header class="flex items-center justify-between mb-4">
+        <!-- Левая синяя иконка кошелька -->
+        <button onclick="openModal('wallet-select')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#3325F5] flex items-center justify-center shadow-sm" aria-label="Кошелек">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/>
+            <path d="M21 12H16a2 2 0 0 0 0 4h5v-4Z"/>
+          </svg>
+        </button>
 
-    <!-- Горизонтальный свайп-контейнер всех 5 страниц -->
-    <div class="pages-viewport" id="pages-viewport">
-        <div class="pages-track" id="pages-track">
+        <!-- Правые кнопки: История и Сканер -->
+        <div class="flex items-center gap-2.5">
+          <button onclick="openModal('history')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="История транзакций">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </button>
+          <button onclick="openModal('scan')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="Сканировать QR">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+              <line x1="7" y1="12" x2="17" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </header>
 
-            <!-- =====================================================
-                 СТРАНИЦА 0 (ГЛАВНАЯ — ДОМИК)
-                 ===================================================== -->
-            <section class="page-slide" data-index="0">
-                <div class="page-inner space-y-5">
-                    
-                    <!-- Шапка профиля -->
-                    <header class="tg-card p-4 flex items-center justify-between">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div id="user-avatar" class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold shrink-0" style="background-color: var(--accent-blue); color: #fff;">
-                                TG
-                            </div>
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-1.5">
-                                    <h1 id="user-name" class="font-semibold text-base truncate">Гость (Браузер)</h1>
-                                    <span id="premium-badge" class="hidden text-xs px-1.5 py-0.5 rounded-md font-medium" style="background-color: rgba(8, 52, 244, 0.1); color: var(--accent-blue);">★</span>
-                                </div>
-                                <p id="user-username" class="text-xs truncate" style="color: var(--ink-muted);">@username • ID: 000000</p>
-                            </div>
-                        </div>
-                        <span id="env-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0" style="background-color: #F2F3F5; color: var(--ink-muted);">
-                            WEB
-                        </span>
-                    </header>
+      <!-- Промо-баннер -->
+      <div id="promo-banner" class="relative flex items-center justify-between bg-[#FAFAFB] border border-[#E5E7EB] rounded-[16px] py-3 pl-3 pr-3.5 mb-5 transition-all duration-300">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <!-- Левый тонкий индикатор как на скриншоте -->
+          <div class="w-[3.5px] h-4 rounded-full bg-[#9CA3AF] flex-shrink-0"></div>
+          <!-- Зеленый кружок со значком $ -->
+          <div class="w-9 h-9 rounded-xl bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
+            <div class="w-5 h-5 rounded-full border-[1.75px] border-[#16A34A] flex items-center justify-center text-[#16A34A] text-[11px] font-bold leading-none">
+              $
+            </div>
+          </div>
+          <!-- Текст баннера -->
+          <div class="min-w-0">
+            <div class="text-[13.5px] font-semibold text-[#111827] leading-tight truncate">
+              0% swap fees on selected stables
+            </div>
+            <div class="text-[11.5px] text-[#6B7280] leading-tight mt-0.5 truncate">
+              Applicable to same-chain swaps only
+            </div>
+          </div>
+        </div>
+        <!-- Кнопка закрытия -->
+        <button onclick="dismissPromo()" class="ml-2 p-1 text-[#9CA3AF] hover:text-[#4B5563] flex-shrink-0" aria-label="Закрыть баннер">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
 
-                    <!-- Внутренний переключатель подсекций на Главной -->
-                    <nav class="p-1 rounded-2xl grid grid-cols-2 gap-1" style="background-color: rgba(0, 0, 0, 0.05);">
-                        <button onclick="switchSubTab('controls', this)" class="subtab-btn py-2 text-xs font-semibold rounded-xl transition-all shadow-sm bg-white text-[#0A0A0C]">
-                            Управление SDK
-                        </button>
-                        <button onclick="switchSubTab('metrics', this)" class="subtab-btn py-2 text-xs font-semibold rounded-xl transition-all text-[#7C8087]">
-                            Размеры и Экран
-                        </button>
-                    </nav>
+      <!-- Блок главного баланса -->
+      <section class="mb-6">
+        <div id="main-balance" class="text-[40px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.1]">
+          $999,93
+        </div>
+        <div class="flex items-center gap-1.5 mt-1.5 text-[14.5px] font-semibold text-[#16A34A]">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor">
+            <path d="M6 2.5L11 9.5H1L6 2.5Z"/>
+          </svg>
+          <span>$999,85 (1352385,14%)</span>
+        </div>
+      </section>
 
-                    <!-- ПОДВКЛАДКА 1: Управление нативными функциями -->
-                    <div id="subtab-controls" class="space-y-5">
-                        <section>
-                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Режим окна и экран</h2>
-                            <div class="tg-card">
-                                <div class="p-4 flex items-center justify-between">
-                                    <div>
-                                        <div class="text-sm font-medium">Развернуть шторку (Expand)</div>
-                                        <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Раскрывает приложение на 100% высоты</div>
-                                    </div>
-                                    <button onclick="expandApp()" class="tg-btn-secondary px-3.5 py-2 text-xs">
-                                        Expand
-                                    </button>
-                                </div>
-                                <div class="tg-divider"></div>
-                                <div class="p-4 flex items-center justify-between">
-                                    <div>
-                                        <div class="text-sm font-medium">Full-screen режим (API 8.0+)</div>
-                                        <div class="text-xs mt-0.5" style="color: var(--ink-muted);">Скрывает системную шапку Telegram</div>
-                                    </div>
-                                    <label class="tg-switch">
-                                        <input type="checkbox" id="fullscreen-toggle" onchange="toggleFullscreen(this.checked)">
-                                        <span class="tg-slider"></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </section>
+      <!-- 4 кнопки быстрых действий -->
+      <section class="grid grid-cols-4 gap-3 mb-7">
+        <!-- Отправить -->
+        <button onclick="openModal('send')" class="ios-press flex flex-col items-center gap-2 group">
+          <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"/>
+              <polyline points="7 7 17 7 17 17"/>
+            </svg>
+          </div>
+          <span class="text-[12.5px] font-medium text-[#111827]">Отправить</span>
+        </button>
 
-                        <section>
-                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Главная кнопка (MainButton)</h2>
-                            <div class="tg-card p-4 space-y-3">
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm font-medium">Показать нативную MainButton</span>
-                                    <label class="tg-switch">
-                                        <input type="checkbox" id="mainbtn-toggle" onchange="toggleMainButton(this.checked)">
-                                        <span class="tg-slider"></span>
-                                    </label>
-                                </div>
-                                <div class="flex gap-2 pt-1">
-                                    <input id="mainbtn-input" type="text" value="Оплатить заказ • 990 ₽" placeholder="Текст кнопки..." 
-                                           class="flex-1 text-sm px-3.5 py-2.5 rounded-xl outline-none border transition-colors"
-                                           style="background-color: #F5F6F7; border-color: transparent; color: var(--ink-black);">
-                                    <button onclick="updateMainButtonText()" class="tg-btn px-4 py-2.5 text-xs shrink-0">
-                                        Обновить
-                                    </button>
-                                </div>
-                            </div>
-                        </section>
+        <!-- Получить -->
+        <button onclick="openModal('receive')" class="ios-press flex flex-col items-center gap-2 group">
+          <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <polyline points="19 12 12 19 5 12"/>
+            </svg>
+          </div>
+          <span class="text-[12.5px] font-medium text-[#111827]">Получить</span>
+        </button>
 
-                        <section>
-                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Виброотклик (Haptic Feedback)</h2>
-                            <div class="tg-card p-4">
-                                <p class="text-xs mb-3" style="color: var(--ink-muted);">Нажмите для проверки тактильной отдачи (работает и при свайпе страниц):</p>
-                                <div class="grid grid-cols-3 gap-2 mb-2">
-                                    <button onclick="triggerHaptic('impact', 'light')" class="tg-btn-secondary py-2.5 text-xs">Light</button>
-                                    <button onclick="triggerHaptic('impact', 'medium')" class="tg-btn-secondary py-2.5 text-xs">Medium</button>
-                                    <button onclick="triggerHaptic('impact', 'heavy')" class="tg-btn-secondary py-2.5 text-xs">Heavy</button>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button onclick="triggerHaptic('notification', 'success')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(34, 197, 94, 0.12); color: #16a34a;">
-                                        ✓ Success
-                                    </button>
-                                    <button onclick="triggerHaptic('notification', 'error')" class="py-2.5 text-xs font-semibold rounded-xl" style="background-color: rgba(239, 68, 68, 0.12); color: #dc2626;">
-                                        ✕ Error
-                                    </button>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
+        <!-- Обменять (Синяя акцентная кнопка) -->
+        <button onclick="openModal('swap')" class="ios-press flex flex-col items-center gap-2 group">
+          <div class="w-full h-[58px] rounded-[18px] bg-[#3325F5] group-hover:bg-[#281CE0] flex items-center justify-center text-white shadow-sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 10h12l-3.5-3.5"/>
+              <path d="M17 14H5l3.5 3.5"/>
+            </svg>
+          </div>
+          <span class="text-[12.5px] font-medium text-[#111827]">Обменять</span>
+        </button>
 
-                    <!-- ПОДВКЛАДКА 2: Метрики -->
-                    <div id="subtab-metrics" class="hidden space-y-5">
-                        <section>
-                            <h2 class="text-xs font-semibold uppercase tracking-wider px-4 mb-2" style="color: var(--ink-muted);">Размеры Viewport</h2>
-                            <div class="tg-card">
-                                <div class="p-4 flex justify-between items-center">
-                                    <span class="text-sm" style="color: var(--ink-muted);">Ширина экрана</span>
-                                    <span id="metric-width" class="text-sm font-semibold font-mono">— px</span>
-                                </div>
-                                <div class="tg-divider"></div>
-                                <div class="p-4 flex justify-between items-center">
-                                    <span class="text-sm" style="color: var(--ink-muted);">Высота (viewportHeight)</span>
-                                    <span id="metric-height" class="text-sm font-semibold font-mono">— px</span>
-                                </div>
-                                <div class="tg-divider"></div>
-                                <div class="p-4 flex justify-between items-center">
-                                    <span class="text-sm" style="color: var(--ink-muted);">Стабильная высота</span>
-                                    <span id="metric-stable" class="text-sm font-semibold font-mono">— px</span>
-                                </div>
-                                <div class="tg-divider"></div>
-                                <div class="p-4 flex justify-between items-center">
-                                    <span class="text-sm" style="color: var(--ink-muted);">Платформа и Версия</span>
-                                    <span id="metric-platform" class="text-sm font-semibold font-mono">—</span>
-                                </div>
-                            </div>
-                        </section>
-                    </div>
+        <!-- Купить -->
+        <button onclick="openModal('buy')" class="ios-press flex flex-col items-center gap-2 group">
+          <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </div>
+          <span class="text-[12.5px] font-medium text-[#111827]">Купить</span>
+        </button>
+      </section>
 
+      <!-- Секция Токены -->
+      <section>
+        <div onclick="hapticSelection()" class="inline-flex items-center gap-1.5 mb-3.5 cursor-pointer">
+          <h2 class="text-[18px] font-bold text-[#0F172A] tracking-[-0.01em]">Токены</h2>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+
+        <!-- Список токенов -->
+        <div id="token-list" class="flex flex-col divide-y divide-transparent space-y-1">
+          
+          <!-- 1. Tether USD (1000 USDT) -->
+          <div onclick="openTokenDetail('usdt1')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
+            <div class="flex items-center gap-3">
+              <!-- Иконка USDT + бейдж BNB -->
+              <div class="relative w-[42px] h-[42px] flex-shrink-0">
+                <div class="w-full h-full rounded-full bg-[#26A17B] flex items-center justify-center text-white">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.5 10.6V8.5h4.8V5.5H5.7v3h4.8v2.1c-3.7.2-6.5.9-6.5 1.8s2.8 1.6 6.5 1.8v5.3h3v-5.3c3.7-.2 6.5-.9 6.5-1.8s-2.8-1.6-6.5-1.8zm-1.5 2.9c-3.2 0-5.4-.5-5.4-1.1 0-.5 1.8-.9 4.3-1.1v1.6c.4 0 .7.1 1.1.1s.7 0 1.1-.1v-1.6c2.5.2 4.3.6 4.3 1.1 0 .6-2.2 1.1-5.4 1.1z"/>
+                  </svg>
                 </div>
-            </section>
-
-            <!-- =====================================================
-                 СТРАНИЦА 1 (БРИЛЛИАНТ): Заглушка
-                 ===================================================== -->
-            <section class="page-slide" data-index="1">
-                <div class="page-inner">
-                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                                <path d="M6.8 4.5H17.2C17.8 4.5 18.35 4.82 18.63 5.34L20.8 9.28C21.12 9.86 21.03 10.58 20.58 11.07L13.15 19.12C12.53 19.79 11.47 19.79 10.85 19.12L3.42 11.07C2.97 10.58 2.88 9.86 3.2 9.28L5.37 5.34C5.65 4.82 6.2 4.5 6.8 4.5Z" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"/>
-                                <path d="M7.5 9.5L9.2 11.2" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-bold mb-1.5">Раздел «Бонусы и Привилегии»</h2>
-                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
-                            Здесь будут отображаться ваши баллы, статус и эксклюзивные награды. Страница находится в разработке.
-                        </p>
-                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
-                            Вернуться на главную
-                        </button>
-                    </div>
+                <!-- Мини-бейдж BNB Chain -->
+                <div class="absolute -bottom-0.5 -right-0.5 w-[17px] h-[17px] rounded-full bg-[#181A20] ring-2 ring-white flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#F3BA2F">
+                    <path d="M12 2L7.5 6.5l1.7 1.7L12 5.4l2.8 2.8 1.7-1.7L12 2zm-7.5 7.5L2.8 11.2 4.5 13l1.7-1.8-1.7-1.7zm15 0l-1.7 1.7 1.7 1.8 1.7-1.8-1.7-1.7zM12 9.2L9.2 12 12 14.8 14.8 12 12 9.2zm0 9.4l-2.8-2.8-1.7 1.7L12 22l4.5-4.5-1.7-1.7-2.8 2.8z"/>
+                  </svg>
                 </div>
-            </section>
+              </div>
+              <div>
+                <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">Tether USD</div>
+                <div class="text-[13px] text-[#6B7280] leading-snug">1000 USDT</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">$999,87</div>
+              <div class="text-[13px] font-medium text-[#16A34A] leading-snug">+$999,85</div>
+            </div>
+          </div>
 
-            <!-- =====================================================
-                 СТРАНИЦА 2 (ЦЕНТРАЛЬНЫЙ СЛОТ): Заглушка при свайпе
-                 ===================================================== -->
-            <section class="page-slide" data-index="2">
-                <div class="page-inner">
-                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: rgba(8, 52, 244, 0.1);">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 5V19M5 12H19" stroke="#0834F4" stroke-width="2.2" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-bold mb-1.5">Быстрое создание</h2>
-                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
-                            Нажмите на синюю кнопку «+» внизу, чтобы раскрыть панель создания новой записи поверх любого экрана.
-                        </p>
-                        <button onclick="openCreateMode()" class="tg-btn px-5 py-2.5 text-xs">
-                            Открыть конструктор
-                        </button>
-                    </div>
-                </div>
-            </section>
+          <!-- 2. BNB (0.0001 BNB) -->
+          <div onclick="openTokenDetail('bnb')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-[42px] h-[42px] rounded-full bg-[#141519] flex items-center justify-center flex-shrink-0">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="#F3BA2F">
+                  <path d="M12 2L7.5 6.5l1.7 1.7L12 5.4l2.8 2.8 1.7-1.7L12 2zm-7.5 7.5L2.8 11.2 4.5 13l1.7-1.8-1.7-1.7zm15 0l-1.7 1.7 1.7 1.8 1.7-1.8-1.7-1.7zM12 9.2L9.2 12 12 14.8 14.8 12 12 9.2zm0 9.4l-2.8-2.8-1.7 1.7L12 22l4.5-4.5-1.7-1.7-2.8 2.8z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">BNB</div>
+                <div class="text-[13px] text-[#6B7280] leading-snug">0.0001 BNB</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">$0,0450</div>
+              <div class="text-[13px] font-medium text-[#16A34A] leading-snug">+$0.0<sub class="text-[10px]">5</sub>6968</div>
+            </div>
+          </div>
 
-            <!-- =====================================================
-                 СТРАНИЦА 3 (КАЛЕНДАРЬ): Заглушка
-                 ===================================================== -->
-            <section class="page-slide" data-index="3">
-                <div class="page-inner">
-                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                                <rect x="4" y="5.5" width="16" height="14.5" rx="3.5" stroke="#0A0A0C" stroke-width="1.8"/>
-                                <path d="M8 3.5V6.5M16 3.5V6.5" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
-                                <path d="M4.5 10H19.5" stroke="#0A0A0C" stroke-width="1.6"/>
-                                <circle cx="8.5" cy="13.5" r="1" fill="#0A0A0C"/>
-                                <circle cx="12" cy="13.5" r="1" fill="#0A0A0C"/>
-                                <circle cx="15.5" cy="13.5" r="1" fill="#0A0A0C"/>
-                                <circle cx="8.5" cy="16.8" r="1" fill="#0A0A0C"/>
-                                <circle cx="12" cy="16.8" r="1" fill="#0A0A0C"/>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-bold mb-1.5">Расписание и События</h2>
-                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
-                            Заглушка раздела календаря. Свайпайте влево или вправо для перехода между вкладками.
-                        </p>
-                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
-                            Вернуться на главную
-                        </button>
-                    </div>
+          <!-- 3. Tether USD (3258 USDT) -->
+          <div onclick="openTokenDetail('usdt2')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="relative w-[42px] h-[42px] flex-shrink-0">
+                <div class="w-full h-full rounded-full bg-[#26A17B] flex items-center justify-center text-white">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M13.5 10.6V8.5h4.8V5.5H5.7v3h4.8v2.1c-3.7.2-6.5.9-6.5 1.8s2.8 1.6 6.5 1.8v5.3h3v-5.3c3.7-.2 6.5-.9 6.5-1.8s-2.8-1.6-6.5-1.8zm-1.5 2.9c-3.2 0-5.4-.5-5.4-1.1 0-.5 1.8-.9 4.3-1.1v1.6c.4 0 .7.1 1.1.1s.7 0 1.1-.1v-1.6c2.5.2 4.3.6 4.3 1.1 0 .6-2.2 1.1-5.4 1.1z"/>
+                  </svg>
                 </div>
-            </section>
+                <div class="absolute -bottom-0.5 -right-0.5 w-[17px] h-[17px] rounded-full bg-[#181A20] ring-2 ring-white flex items-center justify-center">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="#F3BA2F">
+                    <path d="M12 2L7.5 6.5l1.7 1.7L12 5.4l2.8 2.8 1.7-1.7L12 2zm-7.5 7.5L2.8 11.2 4.5 13l1.7-1.8-1.7-1.7zm15 0l-1.7 1.7 1.7 1.8 1.7-1.8-1.7-1.7zM12 9.2L9.2 12 12 14.8 14.8 12 12 9.2zm0 9.4l-2.8-2.8-1.7 1.7L12 22l4.5-4.5-1.7-1.7-2.8 2.8z"/>
+                  </svg>
+                </div>
+              </div>
+              <div>
+                <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">Tether USD</div>
+                <div class="text-[13px] text-[#6B7280] leading-snug">3258 USDT</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">$0,0136</div>
+              <div class="text-[13px] font-medium text-[#EF4444] leading-snug">-$0,000</div>
+            </div>
+          </div>
 
-            <!-- =====================================================
-                 СТРАНИЦА 4 (ЧАТ С ПЛЮСОМ): Заглушка
-                 ===================================================== -->
-            <section class="page-slide" data-index="4">
-                <div class="page-inner">
-                    <div class="tg-card p-8 text-center flex flex-col items-center justify-center min-h-[62vh]">
-                        <div class="w-16 h-16 rounded-full flex items-center justify-center mb-4" style="background-color: #F3F4F6;">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 4C7.58172 4 4 7.35786 4 11.5C4 13.1955 4.59936 14.7596 5.61057 16.017L4.6 19.4L8.24852 18.4271C9.38314 18.7988 10.6632 19 12 19C16.4183 19 20 15.6421 20 11.5C20 7.35786 16.4183 4 12 4Z" stroke="#0A0A0C" stroke-width="1.8" stroke-linejoin="round"/>
-                                <path d="M12 8.7V14.3M9.2 11.5H14.8" stroke="#0A0A0C" stroke-width="1.8" stroke-linecap="round"/>
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-bold mb-1.5">Чаты и Обращения</h2>
-                        <p class="text-sm max-w-[260px] mb-6" style="color: var(--ink-muted);">
-                            Заглушка раздела сообщений. Здесь можно начать новый диалог или написать в поддержку.
-                        </p>
-                        <button onclick="goToPage(0)" class="tg-btn-secondary px-5 py-2.5 text-xs">
-                            Вернуться на главную
-                        </button>
-                    </div>
-                </div>
-            </section>
+          <!-- 4. Solana (0 SOL) -->
+          <div onclick="openTokenDetail('sol')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-[42px] h-[42px] rounded-full bg-[#0B0D12] flex items-center justify-center flex-shrink-0">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="solGrad" x1="3" y1="20" x2="21" y2="4" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#00FFA3"/>
+                      <stop offset="50%" stop-color="#03E1FF"/>
+                      <stop offset="100%" stop-color="#DC1FFF"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M5.5 6.5h14l-2 2.5h-14l2-2.5z" fill="url(#solGrad)"/>
+                  <path d="M19.5 11h-14l2 2.5h14l-2-2.5z" fill="url(#solGrad)"/>
+                  <path d="M5.5 15.5h14l-2 2.5h-14l2-2.5z" fill="url(#solGrad)"/>
+                </svg>
+              </div>
+              <div>
+                <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">Solana</div>
+                <div class="text-[13px] text-[#6B7280] leading-snug">0 SOL</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug">$0,00</div>
+              <div class="text-[13px] font-medium text-[#9CA3AF] leading-snug">$0,00</div>
+            </div>
+          </div>
 
         </div>
-    </div>
 
-    <!-- =================================================================
-         ПЛАВАЮЩИЙ ТАБ-БАР, РАСКРЫВАЮЩИЙСЯ В КАРТОЧКУ КАК НА ФОТО
-         ================================================================= -->
-    <div class="floating-tabbar-wrap">
-        <nav class="floating-tabbar" id="floating-tabbar" aria-label="Навигация">
-            
-            <!-- Серая полоска сверху карточки -->
-            <div class="sheet-grabber" aria-hidden="true"></div>
+        <!-- Кнопка "Посмотреть все >" как на нижней части скриншота -->
+        <div class="mt-3">
+          <button onclick="openModal('manage-tokens')" class="ios-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F3F4F6] text-[13.5px] font-semibold text-[#111827]">
+            <span>Посмотреть все</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
 
-            <!-- Верхняя часть раскрывающейся карточки (конструктор как на фото-референсе) -->
-            <div class="sheet-builder-body" onclick="event.stopPropagation()">
-                <div class="space-y-2">
-                    <div class="builder-line">
-                        <span class="builder-muted">Создать</span>
-                        <button type="button" class="builder-chip" onclick="cycleBuilderOption('type')">
-                            <span id="builder-type-icon" class="w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold" style="background-color: var(--accent-blue);">✦</span>
-                            <span id="builder-type-label">Задачу</span>
-                        </button>
-                    </div>
-
-                    <div class="builder-line">
-                        <span class="builder-muted">повтор</span>
-                        <button type="button" class="builder-chip" onclick="cycleBuilderOption('repeat')">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                <path d="M4 12C4 7.58172 7.58172 4 12 4C15.3 4 18.13 6 19.35 8.85M20 4V9H15" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                <path d="M20 12C20 16.4183 16.4183 20 12 20C8.7 20 5.87 18 4.65 15.15M4 20V15H9" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                            <span id="builder-repeat-label">каждую неделю</span>
-                        </button>
-                    </div>
-
-                    <div class="builder-line">
-                        <span class="builder-muted">старт</span>
-                        <button type="button" class="builder-chip" onclick="cycleBuilderOption('start')">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                <rect x="3.5" y="5" width="17" height="15.5" rx="3.5" stroke="#0A0A0C" stroke-width="2"/>
-                                <path d="M8 3V6.5M16 3V6.5M3.5 9.5H20.5" stroke="#0A0A0C" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                            <span id="builder-start-label">сегодня</span>
-                        </button>
-                    </div>
-                </div>
-
-                <input id="create-title-input" type="text" placeholder="Название или заметка..." class="builder-inline-input">
+        <!-- Секция Бесср. > (Бессрочные фьючерсы, виднеется в самом низу скриншота) -->
+        <div class="mt-6 pt-1">
+          <div onclick="switchTab(2)" class="inline-flex items-center gap-1.5 cursor-pointer mb-3">
+            <h3 class="text-[17px] font-bold text-[#0F172A]">Бесср.</h3>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div onclick="switchTab(2)" class="ios-press p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#F1F5F9] cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[13px] font-bold text-[#0F172A]">BTC-PERP</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#16A34A]">+3,42%</span>
+              </div>
+              <div class="text-[15px] font-bold text-[#0F172A]">$98 420,50</div>
+              <div class="text-[11px] text-[#6B7280] mt-0.5">Плечо до 50x</div>
             </div>
-
-            <!-- Нижняя часть (размеры прошлого таб-бара 68px): навигация + расширяющаяся кнопка '+' -->
-            <div class="tabbar-bottom-dock">
-                <!-- Скользящая белая капсула активной вкладки -->
-                <div class="tab-active-pill" id="tab-active-pill"></div>
-
-                <!-- 1. Домик с улыбкой -->
-                <button class="tab-item active" onclick="goToPage(0)" aria-label="Главная">
-                    <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" fill="#0A0A0C"/>
-                        <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                    <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M10.65 4.25C11.43 3.6 12.57 3.6 13.35 4.25L18.45 8.5C19.12 9.06 19.5 9.88 19.5 10.75V16.6C19.5 18.2 18.2 19.5 16.6 19.5H7.4C5.8 19.5 4.5 18.2 4.5 16.6V10.75C4.5 9.88 4.88 9.06 5.55 8.5L10.65 4.25Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
-                        <path d="M9.4 14.1C10.15 14.95 11.05 15.35 12 15.35C12.95 15.35 13.85 14.95 14.6 14.1" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                </button>
-
-                <!-- 2. Бриллиант -->
-                <button class="tab-item" onclick="goToPage(1)" aria-label="Бонусы">
-                    <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
-                        <path d="M7.6 9.6L9.3 11.3" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                    <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M6.8 4.8H17.2C17.8 4.8 18.35 5.12 18.63 5.64L20.65 9.35C20.97 9.93 20.88 10.65 20.43 11.14L13.15 19.05C12.53 19.72 11.47 19.72 10.85 19.05L3.57 11.14C3.12 10.65 3.03 9.93 3.35 9.35L5.37 5.64C5.65 5.12 6.2 4.8 6.8 4.8Z" fill="#0A0A0C"/>
-                        <path d="M7.6 9.6L9.3 11.3" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                </button>
-
-                <!-- 3. Слот центральной синей кнопки '+' -->
-                <div class="tab-item tab-plus-slot">
-                    <div class="plus-morph-btn" onclick="handlePlusClick()" role="button" tabindex="0" aria-label="Создать">
-                        <span class="plus-icon-wrap">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                                <path d="M12 5V19M5 12H19" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                        </span>
-                        <div class="expanded-cta-content" onclick="event.stopPropagation()">
-                            <button class="expanded-cta-submit" onclick="submitCreateAction()">
-                                <span>Продолжить</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. Календарь -->
-                <button class="tab-item" onclick="goToPage(3)" aria-label="Календарь">
-                    <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" stroke="#0A0A0C" stroke-width="1.85"/>
-                        <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
-                        <path d="M4.6 9.8H19.4" stroke="#0A0A0C" stroke-width="1.6"/>
-                        <circle cx="8.6" cy="13.2" r="1" fill="#0A0A0C"/>
-                        <circle cx="12" cy="13.2" r="1" fill="#0A0A0C"/>
-                        <circle cx="15.4" cy="13.2" r="1" fill="#0A0A0C"/>
-                        <circle cx="8.6" cy="16.4" r="1" fill="#0A0A0C"/>
-                        <circle cx="12" cy="16.4" r="1" fill="#0A0A0C"/>
-                    </svg>
-                    <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <rect x="4.2" y="5.6" width="15.6" height="14.2" rx="3.4" fill="#0A0A0C"/>
-                        <path d="M8.2 3.8V6.6M15.8 3.8V6.6" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
-                        <path d="M4.6 9.8H19.4" stroke="#FFFFFF" stroke-width="1.5"/>
-                        <circle cx="8.6" cy="13.2" r="1" fill="#FFFFFF"/>
-                        <circle cx="12" cy="13.2" r="1" fill="#FFFFFF"/>
-                        <circle cx="15.4" cy="13.2" r="1" fill="#FFFFFF"/>
-                        <circle cx="8.6" cy="16.4" r="1" fill="#FFFFFF"/>
-                        <circle cx="12" cy="16.4" r="1" fill="#FFFFFF"/>
-                    </svg>
-                </button>
-
-                <!-- 5. Облачко чата с плюсом -->
-                <button class="tab-item" onclick="goToPage(4)" aria-label="Чат">
-                    <svg class="icon-outline" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" stroke="#0A0A0C" stroke-width="1.85" stroke-linejoin="round"/>
-                        <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#0A0A0C" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                    <svg class="icon-filled" width="27" height="27" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4.2C7.69 4.2 4.2 7.47 4.2 11.5C4.2 13.15 4.78 14.68 5.77 15.9L4.78 19.2L8.34 18.25C9.45 18.61 10.7 18.8 12 18.8C16.31 18.8 19.8 15.53 19.8 11.5C19.8 7.47 16.31 4.2 12 4.2Z" fill="#0A0A0C"/>
-                        <path d="M12 8.8V14.2M9.3 11.5H14.7" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round"/>
-                    </svg>
-                </button>
+            <div onclick="switchTab(2)" class="ios-press p-3.5 rounded-2xl bg-[#F9FAFB] border border-[#F1F5F9] cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[13px] font-bold text-[#0F172A]">SOL-PERP</span>
+                <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#16A34A]">+6,18%</span>
+              </div>
+              <div class="text-[15px] font-bold text-[#0F172A]">$214,80</div>
+              <div class="text-[11px] text-[#6B7280] mt-0.5">Плечо до 25x</div>
             </div>
-        </nav>
-    </div>
+          </div>
+        </div>
+      </section>
+    </main>
 
-    <script>
+    <!-- ==================== ВКЛАДКА 2: ТРЕНДЫ / РЫНОК (Иконка ↗) ==================== -->
+    <main id="view-trending" class="tab-view hidden flex-1 px-4 pt-4 pb-32">
+      <div class="flex items-center justify-between mb-5">
+        <h1 class="text-[24px] font-bold text-[#0F172A]">Тренды рынка</h1>
+        <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#3325F5]">Live 24ч</span>
+      </div>
+
+      <!-- Категории -->
+      <div class="flex gap-2 overflow-x-auto no-scrollbar mb-5">
+        <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white text-[13px] font-semibold whitespace-nowrap">Топ роста</button>
+        <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-[13px] font-medium whitespace-nowrap">Мемы</button>
+        <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-[13px] font-medium whitespace-nowrap">AI токены</button>
+        <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-[13px] font-medium whitespace-nowrap">BNB Chain</button>
+      </div>
+
+      <!-- Список трендовых монет -->
+      <div class="space-y-2.5">
+        <div onclick="openModal('swap')" class="ios-press flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#F3BA2F]/20 text-[#D97706] font-bold flex items-center justify-center text-sm">BNB</div>
+            <div>
+              <div class="font-semibold text-[15px]">BNB Smart Chain</div>
+              <div class="text-[12px] text-[#6B7280]">Объем $2,4B</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold text-[15px]">$684,20</div>
+            <div class="text-[12.5px] font-semibold text-[#16A34A]">+4,82%</div>
+          </div>
+        </div>
+
+        <div onclick="openModal('swap')" class="ios-press flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#0B0D12] text-[#00FFA3] font-bold flex items-center justify-center text-sm">SOL</div>
+            <div>
+              <div class="font-semibold text-[15px]">Solana</div>
+              <div class="text-[12px] text-[#6B7280]">Объем $5,1B</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold text-[15px]">$214,80</div>
+            <div class="text-[12.5px] font-semibold text-[#16A34A]">+6,18%</div>
+          </div>
+        </div>
+
+        <div onclick="openModal('swap')" class="ios-press flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#3325F5]/15 text-[#3325F5] font-bold flex items-center justify-center text-sm">TWT</div>
+            <div>
+              <div class="font-semibold text-[15px]">Trust Wallet Token</div>
+              <div class="text-[12px] text-[#6B7280]">Объем $184M</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold text-[15px]">$1,42</div>
+            <div class="text-[12.5px] font-semibold text-[#16A34A]">+12,40%</div>
+          </div>
+        </div>
+
+        <div onclick="openModal('swap')" class="ios-press flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-[#0088CC]/15 text-[#0088CC] font-bold flex items-center justify-center text-sm">TON</div>
+            <div>
+              <div class="font-semibold text-[15px]">Toncoin</div>
+              <div class="text-[12px] text-[#6B7280]">Объем $610M</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-semibold text-[15px]">$6,15</div>
+            <div class="text-[12.5px] font-semibold text-[#EF4444]">-1,14%</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== ВКЛАДКА 3: EARN / БЕССРОЧНЫЕ (Иконка ∞) ==================== -->
+    <main id="view-earn" class="tab-view hidden flex-1 px-4 pt-4 pb-32">
+      <div class="flex items-center justify-between mb-5">
+        <h1 class="text-[24px] font-bold text-[#0F172A]">Earn & Бессрочные</h1>
+        <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#16A34A]">APY до 18,5%</span>
+      </div>
+
+      <!-- Карточка стейкинга стейблкоинов -->
+      <div class="p-4 rounded-[20px] bg-gradient-to-br from-[#3325F5] to-[#584CF8] text-white mb-5 shadow-md">
+        <div class="text-[12.5px] opacity-85 font-medium">Доходный пул стейблкоинов</div>
+        <div class="text-[26px] font-bold mt-1">14,8% годовых</div>
+        <div class="text-[13px] opacity-90 mt-1">Ежедневные выплаты в USDT без блокировки</div>
+        <button onclick="hapticNotify('success'); this.textContent='Внесено 1000 USDT ✓'; setTimeout(() => { this.textContent='Внести 1000 USDT'; }, 1500);" class="ios-press mt-3.5 px-4 py-2 rounded-full bg-white text-[#3325F5] text-[13px] font-bold">
+          Внести 1000 USDT
+        </button>
+      </div>
+
+      <h2 class="text-[16px] font-bold text-[#0F172A] mb-3">Доступные пулы</h2>
+      <div class="space-y-2.5">
+        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div>
+            <div class="font-semibold text-[15px]">USDT (BEP20) Flexible</div>
+            <div class="text-[12px] text-[#6B7280]">Мгновенный вывод</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[15px] font-bold text-[#16A34A]">14,80%</div>
+            <div class="text-[11px] text-[#6B7280]">APR</div>
+          </div>
+        </div>
+
+        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div>
+            <div class="font-semibold text-[15px]">BNB Native Staking</div>
+            <div class="text-[12px] text-[#6B7280]">Валидатор Trust</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[15px] font-bold text-[#16A34A]">5,45%</div>
+            <div class="text-[11px] text-[#6B7280]">APR</div>
+          </div>
+        </div>
+
+        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+          <div>
+            <div class="font-semibold text-[15px]">Solana (SOL) Staking</div>
+            <div class="text-[12px] text-[#6B7280]">Период 2 дня</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[15px] font-bold text-[#16A34A]">7,90%</div>
+            <div class="text-[11px] text-[#6B7280]">APR</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Плавный нижний градиент под плавающим таббаром -->
+    <div class="bottom-fade-mask"></div>
+
+    <!-- ============================================================
+         ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (ТОЧНАЯ КОПИЯ СО СКРИНШОТА)
+         ============================================================ -->
+    <nav class="floating-tabbar-wrapper" aria-label="Нижняя навигация">
+      
+      <!-- Левая стеклянная пилюля с 3 вкладками -->
+      <div class="glass-pill-nav">
+        <!-- Скользящий серый овал активной вкладки -->
+        <div id="tab-indicator" class="tab-active-pill"></div>
+
+        <!-- Вкладка 1: Домик / Кошелек (как на скриншоте) -->
+        <button id="tab-btn-0" onclick="switchTab(0)" class="nav-tab-btn active" aria-label="Кошелек">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M11.35 3.22a1 1 0 0 1 1.3 0l7.5 6.43A1 1 0 0 1 20.5 10.4V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-8.6a1 1 0 0 1 .35-.75l7.5-6.43ZM9.5 14.75a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5Z"/>
+          </svg>
+        </button>
+
+        <!-- Вкладка 2: Растущий зигзаг-график ↗ (как на скриншоте) -->
+        <button id="tab-btn-1" onclick="switchTab(1)" class="nav-tab-btn" aria-label="Тренды">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="21 7 13.5 14.5 9.5 10.5 3 17"/>
+            <polyline points="15 7 21 7 21 13"/>
+          </svg>
+        </button>
+
+        <!-- Вкладка 3: Знак бесконечности ∞ (как на скриншоте) -->
+        <button id="tab-btn-2" onclick="switchTab(2)" class="nav-tab-btn" aria-label="Earn и DeFi">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Правая отдельная круглая стеклянная кнопка поиска -->
+      <button onclick="openModal('search')" class="glass-search-btn" aria-label="Поиск токенов">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.5"/>
+          <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+        </svg>
+      </button>
+
+    </nav>
+
+  </div>
+
+  <!-- ============================================================
+       ИНТЕРАКТИВНЫЕ BOTTOM-SHEET МОДАЛКИ ДЛЯ ВСЕХ КНОПОК
+       ============================================================ -->
+  <div id="modal-backdrop" class="sheet-backdrop" onclick="closeModalOnBackdrop(event)">
+    <div class="sheet-panel" onclick="event.stopPropagation()">
+      <!-- Верхняя полоска для свайпа -->
+      <div class="w-10 h-1 rounded-full bg-[#E5E7EB] mx-auto mb-4"></div>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    // Инициализация Telegram WebApp SDK
+    (function initTelegram() {
+      try {
         const tg = window.Telegram?.WebApp;
-        const isTelegramEnv = Boolean(tg && tg.initData);
-
-        let currentPage = 0;
-        let pillAnchorPage = 0;
-        let isCreateExpanded = false;
-        const totalPages = 5;
-
-        // Опции интерактивного конструктора внутри карточки таб-бара
-        const builderState = {
-            typeIndex: 0,
-            types: [
-                { label: 'Задачу', icon: '✦', color: '#0834F4' },
-                { label: 'Встречу', icon: '⚡', color: '#F59E0B' },
-                { label: 'Заметку', icon: '✎', color: '#10B981' }
-            ],
-            repeatIndex: 0,
-            repeats: ['каждую неделю', 'каждый день', 'один раз', 'каждый месяц'],
-            startIndex: 0,
-            starts: ['сегодня', 'завтра', 'в понедельник', 'через 3 дня']
-        };
-
-        // Показ Toast
-        let toastTimeout;
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2200);
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          if (tg.setHeaderColor) tg.setHeaderColor('#FFFFFF');
+          if (tg.setBackgroundColor) tg.setBackgroundColor('#FFFFFF');
         }
+      } catch (e) {
+        console.log('Running outside Telegram environment');
+      }
+    })();
 
-        // Переключение параметров в конструкторе карточки
-        function cycleBuilderOption(field) {
-            triggerHaptic('selection');
-            if (field === 'type') {
-                builderState.typeIndex = (builderState.typeIndex + 1) % builderState.types.length;
-                const item = builderState.types[builderState.typeIndex];
-                document.getElementById('builder-type-label').textContent = item.label;
-                const iconEl = document.getElementById('builder-type-icon');
-                iconEl.textContent = item.icon;
-                iconEl.style.backgroundColor = item.color;
-            } else if (field === 'repeat') {
-                builderState.repeatIndex = (builderState.repeatIndex + 1) % builderState.repeats.length;
-                document.getElementById('builder-repeat-label').textContent = builderState.repeats[builderState.repeatIndex];
-            } else if (field === 'start') {
-                builderState.startIndex = (builderState.startIndex + 1) % builderState.starts.length;
-                document.getElementById('builder-start-label').textContent = builderState.starts[builderState.startIndex];
-            }
+    // ============================================================
+    // СИСТЕМА ВИБРООТКЛИКА (Telegram WebApp HapticFeedback)
+    // ============================================================
+    function hapticImpact(style = 'light') {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(style);
+      } catch (e) {}
+    }
+
+    function hapticNotify(type = 'success') {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred(type);
+      } catch (e) {}
+    }
+
+    function hapticSelection() {
+      try {
+        window.Telegram?.WebApp?.HapticFeedback?.selectionChanged();
+      } catch (e) {}
+    }
+
+    // Скрытие промо-баннера
+    function dismissPromo() {
+      hapticImpact('light');
+      const banner = document.getElementById('promo-banner');
+      banner.style.opacity = '0';
+      banner.style.transform = 'scale(0.96)';
+      setTimeout(() => {
+        banner.style.display = 'none';
+      }, 220);
+    }
+
+    // Переключение вкладок плавающего таббара
+    let currentTab = 0;
+    function switchTab(index) {
+      if (currentTab === index) {
+        hapticImpact('light');
+        return;
+      }
+      currentTab = index;
+      hapticSelection();
+
+      // Передвигаем стеклянный индикатор внутри левой пилюли
+      const indicator = document.getElementById('tab-indicator');
+      indicator.style.transform = `translateX(${index * 100}%)`;
+
+      // Обновляем стили кнопок
+      [0, 1, 2].forEach((i) => {
+        const btn = document.getElementById(`tab-btn-${i}`);
+        if (i === index) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
         }
+      });
 
-        // Нажатие на центральный синий кружок '+'
-        function handlePlusClick() {
-            if (isCreateExpanded) return;
-            openCreateMode();
+      // Переключаем экраны
+      const views = ['view-home', 'view-trending', 'view-earn'];
+      views.forEach((id, i) => {
+        const el = document.getElementById(id);
+        if (i === index) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
         }
+      });
 
-        // Раскрыть таб-бар вверх в карточку и растянуть кнопку '+' внизу
-        function openCreateMode() {
-            if (isCreateExpanded) return;
-            isCreateExpanded = true;
-            triggerHaptic('impact', 'medium');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-            document.getElementById('floating-tabbar').classList.add('is-expanded');
-            document.getElementById('sheet-backdrop').classList.add('active');
-        }
+    // Копирование адреса без верхних уведомлений — с заменой текста кнопки на 1.5 сек
+    let copyBtnTimer = null;
+    function copyAddress(text) {
+      const input = document.createElement('input');
+      input.value = text;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
 
-        // Свернуть карточку обратно в компактный таб-бар
-        function closeCreateMode() {
-            if (!isCreateExpanded) return;
-            isCreateExpanded = false;
-            triggerHaptic('selection');
+      hapticNotify('success');
 
-            document.getElementById('floating-tabbar').classList.remove('is-expanded');
-            document.getElementById('sheet-backdrop').classList.remove('active');
-            document.activeElement?.blur();
-        }
+      const btn = document.getElementById('copy-address-btn');
+      if (btn) {
+        btn.textContent = 'Скопировано ✓';
+        btn.classList.remove('bg-[#3325F5]');
+        btn.classList.add('bg-[#16A34A]');
+        clearTimeout(copyBtnTimer);
+        copyBtnTimer = setTimeout(() => {
+          btn.textContent = 'Скопировать адрес';
+          btn.classList.remove('bg-[#16A34A]');
+          btn.classList.add('bg-[#3325F5]');
+        }, 1500);
+      }
+    }
 
-        // Подтверждение в расширенной нижней кнопке
-        function submitCreateAction() {
-            triggerHaptic('notification', 'success');
-            const input = document.getElementById('create-title-input');
-            const title = input?.value.trim();
-            const typeLabel = builderState.types[builderState.typeIndex].label;
-            const startLabel = builderState.starts[builderState.startIndex];
+    // Валидация отправки
+    function submitSend() {
+      const addrInput = document.getElementById('send-addr');
+      const amountInput = document.getElementById('send-amount');
+      const addr = addrInput?.value.trim();
+      const amount = parseFloat(amountInput?.value || '0');
 
-            showToast(title ? `${typeLabel}: «${title}» (${startLabel})` : `Создано: ${typeLabel} (${startLabel})`);
-            if (input) input.value = '';
-            closeCreateMode();
-        }
+      if (!addr || addr.length < 6) {
+        hapticNotify('error');
+        addrInput?.classList.add('ring-2', 'ring-red-500');
+        setTimeout(() => addrInput?.classList.remove('ring-2', 'ring-red-500'), 1200);
+        return;
+      }
+      if (!amount || amount <= 0 || amount > 1000) {
+        hapticNotify('warning');
+        amountInput?.classList.add('ring-2', 'ring-red-500');
+        setTimeout(() => amountInput?.classList.remove('ring-2', 'ring-red-500'), 1200);
+        return;
+      }
 
-        // Переключение страниц
-        function goToPage(index) {
-            if (index < 0) index = 0;
-            if (index >= totalPages) index = totalPages - 1;
+      hapticNotify('success');
+      closeModal();
+    }
 
-            if (isCreateExpanded) {
-                closeCreateMode();
-            }
+    // Валидация обмена
+    function submitSwap() {
+      const swapInput = document.getElementById('swap-in');
+      const amount = parseFloat(swapInput?.value || '0');
+      if (!amount || amount <= 0 || amount > 1000) {
+        hapticNotify('warning');
+        swapInput?.classList.add('ring-2', 'ring-red-500');
+        setTimeout(() => swapInput?.classList.remove('ring-2', 'ring-red-500'), 1200);
+        return;
+      }
 
-            if (currentPage !== index) {
-                triggerHaptic('selection');
-            }
+      hapticNotify('success');
+      closeModal();
+    }
 
-            currentPage = index;
+    // Переключение направления в обмене
+    let swapReversed = false;
+    function toggleSwapDirection() {
+      hapticImpact('medium');
+      swapReversed = !swapReversed;
+      const fromLabel = document.getElementById('swap-from-token');
+      const toLabel = document.getElementById('swap-to-token');
+      const balLabel = document.getElementById('swap-from-bal');
+      if (fromLabel && toLabel && balLabel) {
+        fromLabel.textContent = swapReversed ? 'BNB' : 'USDT';
+        toLabel.textContent = swapReversed ? 'USDT' : 'BNB';
+        balLabel.textContent = swapReversed ? 'Баланс: 0.0001 BNB' : 'Баланс: 1000 USDT';
+        calcSwap();
+      }
+    }
 
-            const track = document.getElementById('pages-track');
-            track.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1)';
-            track.style.transform = `translate3d(-${currentPage * 20}%, 0, 0)`;
+    // Управление модальными окнами (Bottom Sheets)
+    function openModal(type) {
+      hapticImpact('light');
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
 
-            pillAnchorPage = currentPage;
-            updatePillPosition(pillAnchorPage);
+      const templates = {
+        'send': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">Отправить USDT</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="space-y-3.5">
+            <div>
+              <label class="text-[12px] font-semibold text-[#6B7280] block mb-1">Адрес получателя (BEP20)</label>
+              <input id="send-addr" type="text" placeholder="0x71C...89A4" class="w-full px-3.5 py-3 rounded-xl bg-[#F3F4F6] text-[14px] outline-none focus:ring-2 focus:ring-[#3325F5]" />
+            </div>
+            <div>
+              <div class="flex justify-between text-[12px] font-semibold text-[#6B7280] mb-1">
+                <span>Сумма (USDT)</span>
+                <span onclick="hapticSelection(); document.getElementById('send-amount').value='1000'" class="text-[#3325F5] cursor-pointer">Макс: 1000 USDT</span>
+              </div>
+              <input id="send-amount" type="number" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-[#F3F4F6] text-[16px] font-semibold outline-none focus:ring-2 focus:ring-[#3325F5]" />
+            </div>
+            <button onclick="submitSend()" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px] mt-2">
+              Продолжить
+            </button>
+          </div>
+        `,
+        'receive': `
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-[19px] font-bold">Получить крипто</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="flex flex-col items-center py-3">
+            <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press p-4 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm mb-3 cursor-pointer">
+              <!-- Векторный стилизованный QR код -->
+              <svg width="150" height="150" viewBox="0 0 100 100" fill="#0F172A">
+                <rect x="10" y="10" width="25" height="25" rx="4" fill="none" stroke="#0F172A" stroke-width="6"/>
+                <rect x="17" y="17" width="11" height="11" rx="2"/>
+                <rect x="65" y="10" width="25" height="25" rx="4" fill="none" stroke="#0F172A" stroke-width="6"/>
+                <rect x="72" y="17" width="11" height="11" rx="2"/>
+                <rect x="10" y="65" width="25" height="25" rx="4" fill="none" stroke="#0F172A" stroke-width="6"/>
+                <rect x="17" y="72" width="11" height="11" rx="2"/>
+                <rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="6"/>
+                <rect x="44" y="28" width="12" height="6"/><rect x="12" y="44" width="14" height="6"/>
+                <rect x="34" y="44" width="6" height="14"/><rect x="46" y="46" width="10" height="10" rx="2" fill="#3325F5"/>
+                <rect x="64" y="44" width="10" height="6"/><rect x="82" y="44" width="8" height="14"/>
+                <rect x="44" y="66" width="6" height="12"/><rect x="58" y="64" width="14" height="6"/>
+                <rect x="64" y="78" width="6" height="12"/><rect x="78" y="74" width="12" height="14"/>
+              </svg>
+            </div>
+            <div class="text-[12px] text-[#6B7280] mb-1">Ваш адрес BNB Smart Chain (BEP20)</div>
+            <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press text-[13px] font-mono font-semibold bg-[#F3F4F6] px-3.5 py-2 rounded-xl text-[#0F172A] mb-4 cursor-pointer flex items-center gap-2">
+              <span>0x94A8...3F19C2B</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </div>
+            <button id="copy-address-btn" onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px] transition-colors">
+              Скопировать адрес
+            </button>
+          </div>
+        `,
+        'swap': `
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-[19px] font-bold">Обмен (0% комиссия)</h3>
+              <p class="text-[12px] text-[#16A34A] font-medium">Активна акция на стейблкоины в одной сети</p>
+            </div>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="space-y-2 relative">
+            <div class="p-3.5 rounded-2xl bg-[#F3F4F6]">
+              <div class="flex justify-between text-[12px] text-[#6B7280] mb-1">
+                <span>Отдаете</span>
+                <span id="swap-from-bal">Баланс: 1000 USDT</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <input id="swap-in" oninput="calcSwap()" type="number" value="250" class="bg-transparent text-[22px] font-bold w-1/2 outline-none" />
+                <span id="swap-from-token" class="px-3 py-1.5 rounded-full bg-white font-bold text-[14px] shadow-sm">USDT</span>
+              </div>
+            </div>
+            <div class="flex justify-center -my-3 relative z-10">
+              <button onclick="toggleSwapDirection()" class="ios-press w-9 h-9 rounded-full bg-white border border-[#E5E7EB] shadow-sm flex items-center justify-center text-[#0F172A]" aria-label="Поменять местами">
+                ⇅
+              </button>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#F3F4F6]">
+              <div class="flex justify-between text-[12px] text-[#6B7280] mb-1">
+                <span>Получаете (примерно)</span>
+                <span>0% Fee</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span id="swap-out" class="text-[22px] font-bold text-[#0F172A]">0.3654</span>
+                <span id="swap-to-token" class="px-3 py-1.5 rounded-full bg-white font-bold text-[14px] shadow-sm">BNB</span>
+              </div>
+            </div>
+            <button onclick="submitSwap()" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px] mt-2">
+              Обменять без комиссии
+            </button>
+          </div>
+        `,
+        'buy': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">Купить криптовалюту</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#F3F4F6] text-center mb-4">
+            <div class="text-[12px] text-[#6B7280]">Сумма покупки</div>
+            <div id="buy-usd-val" class="text-[32px] font-bold text-[#0F172A] my-1">$100,00</div>
+            <div id="buy-usdt-val" class="text-[13px] font-semibold text-[#16A34A]">≈ 100,00 USDT (BEP20)</div>
+          </div>
+          <div class="flex gap-2 mb-4">
+            <button onclick="selectBuyAmount(50, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#F3F4F6] font-semibold text-[13px]">$50</button>
+            <button onclick="selectBuyAmount(100, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#0F172A] text-white font-semibold text-[13px]">$100</button>
+            <button onclick="selectBuyAmount(500, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#F3F4F6] font-semibold text-[13px]">$500</button>
+          </div>
+          <button onclick="hapticNotify('success'); closeModal()" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px]">
+            Купить через Apple Pay
+          </button>
+        `,
+        'search': `
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-[18px] font-bold">Поиск токенов</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="relative mb-4">
+            <input id="search-input" oninput="filterSearchTokens(this.value)" type="text" placeholder="Название или адрес контракта..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F3F4F6] text-[14.5px] outline-none focus:ring-2 focus:ring-[#3325F5]" autofocus />
+            <svg class="w-4 h-4 text-[#6B7280] absolute left-3.5 top-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
+            </svg>
+          </div>
+          <div id="search-results" class="space-y-2">
+            <div onclick="hapticSelection(); closeModal(); openTokenDetail('usdt1')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="tether usdt">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#26A17B] text-white font-bold flex items-center justify-center text-xs">₮</div>
+                <div><div class="font-semibold text-[14px]">Tether USD</div><div class="text-[12px] text-[#6B7280]">BNB Smart Chain</div></div>
+              </div>
+              <span class="font-semibold text-[14px]">$999,87</span>
+            </div>
+            <div onclick="hapticSelection(); closeModal(); openTokenDetail('bnb')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="bnb smart chain">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#141519] text-[#F3BA2F] font-bold flex items-center justify-center text-xs">BNB</div>
+                <div><div class="font-semibold text-[14px]">BNB</div><div class="text-[12px] text-[#6B7280]">Native Coin</div></div>
+              </div>
+              <span class="font-semibold text-[14px]">$0,0450</span>
+            </div>
+            <div onclick="hapticSelection(); closeModal(); openTokenDetail('sol')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="solana sol">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#0B0D12] text-[#00FFA3] font-bold flex items-center justify-center text-xs">SOL</div>
+                <div><div class="font-semibold text-[14px]">Solana</div><div class="text-[12px] text-[#6B7280]">Solana Network</div></div>
+              </div>
+              <span class="font-semibold text-[14px]">$0,00</span>
+            </div>
+          </div>
+        `,
+        'history': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">История транзакций</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div onclick="hapticImpact('light')" class="flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#DCFCE7] text-[#16A34A] flex items-center justify-center font-bold">↓</div>
+                <div>
+                  <div class="font-semibold text-[14px]">Получено USDT</div>
+                  <div class="text-[12px] text-[#6B7280]">Сегодня, 13:42</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold text-[14px] text-[#16A34A]">+1 000 USDT</div>
+                <div class="text-[11px] text-[#6B7280]">$999,87</div>
+              </div>
+            </div>
+            <div onclick="hapticImpact('light')" class="flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#F3F4F6] text-[#111827] flex items-center justify-center font-bold">⇄</div>
+                <div>
+                  <div class="font-semibold text-[14px]">Смарт-контракт BNB</div>
+                  <div class="text-[12px] text-[#6B7280]">Вчера, 19:15</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-semibold text-[14px]">0.0001 BNB</div>
+                <div class="text-[11px] text-[#6B7280]">Выполнено</div>
+              </div>
+            </div>
+          </div>
+        `,
+        'scan': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">Сканер QR-кода</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="relative h-56 rounded-2xl bg-[#0F172A] flex flex-col items-center justify-center text-white overflow-hidden">
+            <div class="w-36 h-36 border-2 border-[#3325F5] rounded-2xl relative flex items-center justify-center">
+              <div class="w-full h-0.5 bg-[#3325F5] animate-pulse"></div>
+            </div>
+            <p class="text-[12px] text-gray-300 mt-3">Наведите камеру на QR-код WalletConnect или адрес</p>
+          </div>
+        `,
+        'wallet-select': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">Мои кошельки</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div onclick="hapticSelection()" class="p-3.5 rounded-2xl border-2 border-[#3325F5] bg-[#EEF2FF]/50 flex items-center justify-between mb-3 cursor-pointer">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-[#3325F5] text-white flex items-center justify-center font-bold">W1</div>
+              <div>
+                <div class="font-bold text-[15px]">Основной кошелек 1</div>
+                <div class="text-[12px] text-[#6B7280]">$999,93 • Мультичейн</div>
+              </div>
+            </div>
+            <span class="text-[#3325F5] font-bold">✓</span>
+          </div>
+          <button onclick="hapticImpact('medium'); closeModal()" class="ios-press w-full py-3 rounded-full bg-[#F3F4F6] font-semibold text-[14px]">
+            + Добавить кошелек
+          </button>
+        `,
+        'manage-tokens': `
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-[19px] font-bold">Управление токенами</h3>
+            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+          </div>
+          <div class="space-y-3">
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span class="font-semibold text-[15px]">Tether USD (BEP20)</span>
+              <input onchange="hapticSelection()" type="checkbox" checked class="w-5 h-5 accent-[#3325F5]" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span class="font-semibold text-[15px]">BNB Smart Chain</span>
+              <input onchange="hapticSelection()" type="checkbox" checked class="w-5 h-5 accent-[#3325F5]" />
+            </label>
+            <label class="flex items-center justify-between py-1 cursor-pointer">
+              <span class="font-semibold text-[15px]">Solana (SOL)</span>
+              <input onchange="hapticSelection()" type="checkbox" checked class="w-5 h-5 accent-[#3325F5]" />
+            </label>
+          </div>
+        `
+      };
 
-            const items = document.querySelectorAll('.tab-item');
-            items.forEach((btn, idx) => {
-                btn.classList.toggle('active', idx === currentPage);
-            });
-        }
+      swapReversed = false;
+      content.innerHTML = templates[type] || '';
+      backdrop.classList.add('open');
+    }
 
-        // Позиция белой капсулы в целых пикселях
-        function updatePillPosition(targetIndex = pillAnchorPage) {
-            const tabbar = document.getElementById('floating-tabbar');
-            const pill = document.getElementById('tab-active-pill');
-            if (!tabbar || !pill) return;
+    function selectBuyAmount(amt, btn) {
+      hapticSelection();
+      document.querySelectorAll('.buy-amt-btn').forEach(el => {
+        el.classList.remove('bg-[#0F172A]', 'text-white');
+        el.classList.add('bg-[#F3F4F6]');
+      });
+      btn.classList.remove('bg-[#F3F4F6]');
+      btn.classList.add('bg-[#0F172A]', 'text-white');
+      document.getElementById('buy-usd-val').textContent = `$${amt},00`;
+      document.getElementById('buy-usdt-val').textContent = `≈ ${amt},00 USDT (BEP20)`;
+    }
 
-            const innerWidth = tabbar.clientWidth - 12;
-            const slotWidth = innerWidth / totalPages;
-            const targetX = Math.round(targetIndex * slotWidth);
+    function openTokenDetail(tokenKey) {
+      const info = {
+        usdt1: { name: 'Tether USD (BEP20)', amount: '1000 USDT', usd: '$999,87', delta: '+$999,85 (+1352385%)', color: '#16A34A' },
+        bnb: { name: 'BNB Smart Chain', amount: '0.0001 BNB', usd: '$0,0450', delta: '+$0.000006968 (+2,14%)', color: '#16A34A' },
+        usdt2: { name: 'Tether USD (BEP20)', amount: '3258 USDT', usd: '$0,0136', delta: '-$0,000 (-0,01%)', color: '#EF4444' },
+        sol: { name: 'Solana', amount: '0 SOL', usd: '$0,00', delta: '$0,00 (0,00%)', color: '#6B7280' }
+      }[tokenKey];
 
-            pill.style.width = `${Math.round(slotWidth)}px`;
-            pill.style.transform = `translate3d(${targetX}px, 0, 0)`;
-        }
+      hapticImpact('light');
+      const backdrop = document.getElementById('modal-backdrop');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = `
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-[18px] font-bold">${info.name}</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
+        </div>
+        <div class="py-2">
+          <div class="text-[32px] font-bold text-[#0F172A]">${info.usd}</div>
+          <div class="text-[14px] font-semibold mt-0.5" style="color:${info.color}">${info.delta}</div>
+          <div class="text-[13px] text-[#6B7280] mt-1">Баланс: ${info.amount}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 mt-4">
+          <button onclick="openModal('send')" class="ios-press py-3 rounded-full bg-[#F3F4F6] font-semibold text-[14px]">Отправить</button>
+          <button onclick="openModal('swap')" class="ios-press py-3 rounded-full bg-[#3325F5] text-white font-semibold text-[14px]">Обменять</button>
+        </div>
+      `;
+      backdrop.classList.add('open');
+    }
 
-        // Поддержка горизонтального листания (свайпов пальцем)
-        function initSwipeNavigation() {
-            const viewport = document.getElementById('pages-viewport');
-            const track = document.getElementById('pages-track');
-            let startX = 0;
-            let startY = 0;
-            let deltaX = 0;
-            let isSwiping = false;
-            let isScrollingVertically = false;
+    function calcSwap() {
+      const val = parseFloat(document.getElementById('swap-in')?.value || '0');
+      const out = document.getElementById('swap-out');
+      if (out) {
+        out.textContent = swapReversed ? (val * 684.2).toFixed(2) : (val / 684.2).toFixed(4);
+      }
+    }
 
-            viewport.addEventListener('touchstart', (e) => {
-                if (isCreateExpanded || e.touches.length !== 1) return;
-                startX = e.touches[0].clientX;
-                startY = e.touches[0].clientY;
-                deltaX = 0;
-                isSwiping = true;
-                isScrollingVertically = false;
-                track.style.transition = 'none';
-            }, { passive: true });
+    function filterSearchTokens(query) {
+      const q = query.toLowerCase().trim();
+      document.querySelectorAll('.search-item').forEach((item) => {
+        const name = item.getAttribute('data-name') || '';
+        item.style.display = name.includes(q) ? 'flex' : 'none';
+      });
+    }
 
-            viewport.addEventListener('touchmove', (e) => {
-                if (!isSwiping || isScrollingVertically || isCreateExpanded) return;
-                const currentX = e.touches[0].clientX;
-                const currentY = e.touches[0].clientY;
-                deltaX = currentX - startX;
-                const deltaY = currentY - startY;
+    function closeModal() {
+      hapticImpact('light');
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
 
-                if (Math.abs(deltaY) > Math.abs(deltaX) && Math.abs(deltaX) < 12) {
-                    isScrollingVertically = true;
-                    return;
-                }
-
-                if ((currentPage === 0 && deltaX > 0) || (currentPage === totalPages - 1 && deltaX < 0)) {
-                    deltaX *= 0.3;
-                }
-
-                const basePercent = -currentPage * 20;
-                const movePercent = (deltaX / window.innerWidth) * 20;
-                track.style.transform = `translate3d(${basePercent + movePercent}%, 0, 0)`;
-            }, { passive: true });
-
-            viewport.addEventListener('touchend', () => {
-                if (!isSwiping) return;
-                isSwiping = false;
-
-                if (!isScrollingVertically && Math.abs(deltaX) > 55) {
-                    if (deltaX < 0 && currentPage < totalPages - 1) {
-                        goToPage(currentPage + 1);
-                        return;
-                    } else if (deltaX > 0 && currentPage > 0) {
-                        goToPage(currentPage - 1);
-                        return;
-                    }
-                }
-                goToPage(currentPage);
-            });
-        }
-
-        // Закрытие раскрытой карточки свайпом вниз или кликом вне карточки
-        function initSheetDismissGestures() {
-            const tabbar = document.getElementById('floating-tabbar');
-            const wrap = document.querySelector('.floating-tabbar-wrap');
-            let touchStartY = 0;
-            let touchDeltaY = 0;
-            let isDraggingSheet = false;
-
-            // Если пользователь нажал на область сбоку от карточки (внутри обёртки таб-бара)
-            wrap.addEventListener('click', (e) => {
-                if (isCreateExpanded && e.target === wrap) {
-                    closeCreateMode();
-                }
-            });
-
-            tabbar.addEventListener('touchstart', (e) => {
-                if (!isCreateExpanded || e.touches.length !== 1) return;
-                touchStartY = e.touches[0].clientY;
-                touchDeltaY = 0;
-                isDraggingSheet = true;
-                tabbar.style.transition = 'none';
-            }, { passive: true });
-
-            tabbar.addEventListener('touchmove', (e) => {
-                if (!isDraggingSheet || !isCreateExpanded) return;
-                touchDeltaY = e.touches[0].clientY - touchStartY;
-                if (touchDeltaY > 0) {
-                    const dampedY = Math.min(touchDeltaY * 0.55, 110);
-                    tabbar.style.transform = `translate3d(0, ${dampedY}px, 0)`;
-                }
-            }, { passive: true });
-
-            tabbar.addEventListener('touchend', () => {
-                if (!isDraggingSheet) return;
-                isDraggingSheet = false;
-                tabbar.style.transition = '';
-                tabbar.style.transform = '';
-
-                if (touchDeltaY > 55) {
-                    closeCreateMode();
-                }
-            });
-        }
-
-        // Переключение внутренних подвкладок на Главной
-        function switchSubTab(tabName, btnElement) {
-            triggerHaptic('selection');
-            document.getElementById('subtab-controls').classList.toggle('hidden', tabName !== 'controls');
-            document.getElementById('subtab-metrics').classList.toggle('hidden', tabName !== 'metrics');
-
-            document.querySelectorAll('.subtab-btn').forEach(btn => {
-                btn.classList.remove('bg-white', 'text-[#0A0A0C]', 'shadow-sm');
-                btn.classList.add('text-[#7C8087]');
-            });
-            btnElement.classList.add('bg-white', 'text-[#0A0A0C]', 'shadow-sm');
-            btnElement.classList.remove('text-[#7C8087]');
-        }
-
-        // Инициализация Telegram WebApp SDK
-        function initApp() {
-            if (tg) {
-                tg.ready();
-                tg.expand();
-
-                if (tg.setHeaderColor) tg.setHeaderColor('#EAEBEB');
-                if (tg.setBackgroundColor) tg.setBackgroundColor('#EAEBEB');
-
-                tg.MainButton.setText('Оплатить заказ • 990 ₽');
-                tg.MainButton.onClick(() => {
-                    triggerHaptic('notification', 'success');
-                    showToast('Действие MainButton выполнено!');
-                });
-
-                tg.onEvent('viewportChanged', updateMetrics);
-                tg.onEvent('fullscreenChanged', () => {
-                    document.getElementById('fullscreen-toggle').checked = tg.isFullscreen;
-                    updateMetrics();
-                });
-            }
-
-            if (isTelegramEnv) {
-                const envBadge = document.getElementById('env-badge');
-                envBadge.textContent = 'TELEGRAM';
-                envBadge.style.backgroundColor = 'rgba(8, 52, 244, 0.1)';
-                envBadge.style.color = 'var(--accent-blue)';
-
-                const user = tg.initDataUnsafe?.user;
-                if (user) {
-                    const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ');
-                    document.getElementById('user-name').textContent = fullName || 'Пользователь';
-                    document.getElementById('user-username').textContent = `${user.username ? '@' + user.username : 'Без username'} • ID: ${user.id}`;
-                    const initials = (user.first_name?.[0] || '') + (user.last_name?.[0] || '');
-                    document.getElementById('user-avatar').textContent = initials.toUpperCase() || 'TG';
-                    if (user.is_premium) {
-                        document.getElementById('premium-badge').classList.remove('hidden');
-                    }
-                }
-            }
-
-            initSwipeNavigation();
-            initSheetDismissGestures();
-            updatePillPosition(0);
-            updateMetrics();
-            window.addEventListener('resize', () => {
-                updatePillPosition(pillAnchorPage);
-                updateMetrics();
-            });
-        }
-
-        function expandApp() {
-            triggerHaptic('impact', 'light');
-            if (tg) {
-                tg.expand();
-                showToast('Вызван метод tg.expand()');
-            } else {
-                showToast('Доступно только внутри Telegram');
-            }
-        }
-
-        function toggleFullscreen(enable) {
-            triggerHaptic('impact', 'medium');
-            if (!tg || !tg.requestFullscreen) {
-                showToast('Fullscreen API 8.0+ доступен в свежем TG');
-                document.getElementById('fullscreen-toggle').checked = false;
-                return;
-            }
-            enable ? tg.requestFullscreen() : tg.exitFullscreen();
-        }
-
-        function toggleMainButton(visible) {
-            triggerHaptic('selection');
-            if (isTelegramEnv && tg?.MainButton) {
-                visible ? tg.MainButton.show() : tg.MainButton.hide();
-            } else {
-                showToast(visible ? 'MainButton показана (в TG)' : 'MainButton скрыта');
-            }
-        }
-
-        function updateMainButtonText() {
-            triggerHaptic('notification', 'success');
-            const newText = document.getElementById('mainbtn-input').value.trim() || 'Продолжить';
-            if (tg?.MainButton) {
-                tg.MainButton.setText(newText);
-            }
-            showToast('Текст кнопки обновлен');
-        }
-
-        function triggerHaptic(type, style) {
-            if (tg?.HapticFeedback) {
-                if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
-                if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
-                if (type === 'selection') tg.HapticFeedback.selectionChanged();
-            }
-            if (type !== 'selection') {
-                showToast(`Haptic: ${style || type}`);
-            }
-        }
-
-        function updateMetrics() {
-            document.getElementById('metric-width').textContent = `${window.innerWidth} px`;
-            document.getElementById('metric-height').textContent = tg?.viewportHeight ? `${Math.round(tg.viewportHeight)} px` : `${window.innerHeight} px`;
-            document.getElementById('metric-stable').textContent = tg?.viewportStableHeight ? `${Math.round(tg.viewportStableHeight)} px` : `${window.innerHeight} px`;
-            document.getElementById('metric-platform').textContent = tg?.platform ? `${tg.platform} (v${tg.version || '?'})` : 'Browser';
-        }
-
-        window.addEventListener('DOMContentLoaded', initApp);
-    </script>
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'modal-backdrop') {
+        closeModal();
+      }
+    }
+  </script>
 </body>
 </html>
