@@ -4,9 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Crypto Wallet — Telegram Mini App</title>
-  <!-- Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -18,6 +16,8 @@
       --text-secondary: #6B7280;
       --green-accent: #16A34A;
       --red-accent: #EF4444;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -40,7 +40,6 @@
       min-height: 100vh;
     }
 
-    /* Контейнер мобильного приложения строго по центру */
     .app,
     .app-shell {
       width: 100%;
@@ -55,7 +54,6 @@
       overflow-x: hidden;
     }
 
-    /* Скрытие скроллбара для чистого мобильного вида */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -64,7 +62,6 @@
       scrollbar-width: none;
     }
 
-    /* Нажатие кнопок в стиле iOS */
     .ios-press {
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, background-color 0.16s ease;
     }
@@ -73,7 +70,7 @@
     }
 
     /* ============================================================
-       ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (iOS 26 / Liquid Glass Style)
+       ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (GPU-стабилизация против мерцания)
        ============================================================ */
     .floating-tabbar-wrapper {
       position: fixed;
@@ -88,6 +85,11 @@
       align-items: center;
       gap: 10px;
       pointer-events: none;
+      /* Принудительный композитный слой GPU без пересборки при скролле */
+      transform: translate3d(0, 0, 0);
+      -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform;
+      isolation: isolate;
     }
 
     /* Левая основная пилюля с 3 вкладками */
@@ -96,19 +98,29 @@
       flex: 1;
       height: 63px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(248, 250, 252, 0.44) 100%
+      );
+      backdrop-filter: blur(16px) saturate(185%);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 10px 30px rgba(15, 23, 42, 0.08),
-        0 2px 8px rgba(15, 23, 42, 0.04),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+        0 10px 28px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       align-items: center;
       padding: 4px;
       position: relative;
+      /* Стабилизация рендеринга стекла в WebKit */
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout style paint;
     }
 
     /* Плавающий индикатор активной вкладки внутри пилюли */
@@ -118,10 +130,11 @@
       bottom: 4px;
       left: 4px;
       width: calc((100% - 8px) / 3);
-      background: rgba(235, 237, 240, 0.92);
+      background: rgba(235, 237, 240, 0.82);
       border-radius: 999px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 3px rgba(0, 0, 0, 0.03);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.04);
       transition: transform 0.34s cubic-bezier(0.32, 1.18, 0.45, 1);
+      will-change: transform;
       z-index: 1;
     }
 
@@ -153,27 +166,35 @@
       height: 63px;
       flex-shrink: 0;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(22px) saturate(180%);
-      -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.56) 0%,
+        rgba(248, 250, 252, 0.44) 100%
+      );
+      backdrop-filter: blur(16px) saturate(185%);
+      -webkit-backdrop-filter: blur(16px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
       box-shadow:
-        0 10px 30px rgba(15, 23, 42, 0.08),
-        0 2px 8px rgba(15, 23, 42, 0.04),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+        0 10px 28px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.9);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       color: #111827;
+      transform: translateZ(0);
+      -webkit-transform: translateZ(0);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      contain: layout style paint;
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     }
     .glass-search-btn:active {
-      transform: scale(0.92);
-      background: rgba(243, 244, 246, 0.95);
+      transform: scale(0.92) translateZ(0);
     }
 
-    /* Нижний градиентный фейд под таббаром для плавного ухода контента */
+    /* Нижний градиентный фейд сделан ниже уровня размытия, чтобы не конфликтовать с backdrop-filter */
     .bottom-fade-mask {
       position: fixed;
       bottom: 0;
@@ -182,10 +203,11 @@
       margin: 0 auto;
       width: 100%;
       max-width: 430px;
-      height: 92px;
-      background: linear-gradient(to top, rgba(255, 255, 255, 0.96) 25%, rgba(255, 255, 255, 0));
+      height: 44px;
+      background: linear-gradient(to top, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 100%);
       pointer-events: none;
       z-index: 30;
+      transform: translateZ(0);
     }
 
     /* Модальные окна / Bottom Sheet */
@@ -230,7 +252,6 @@
       transform: translateY(0);
     }
 
-    /* Анимация переключения вкладок */
     .tab-view {
       animation: fadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -248,15 +269,12 @@
 </head>
 <body>
 
-  <!-- Основной контейнер мобильного приложения -->
   <div class="app app-shell">
 
     <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ (КОШЕЛЕК) ==================== -->
     <main id="view-home" class="tab-view flex-1 px-4 pt-3 pb-32">
       
-      <!-- Верхний хедер -->
       <header class="flex items-center justify-between mb-4">
-        <!-- Левая синяя иконка кошелька -->
         <button onclick="openModal('wallet-select')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#3325F5] flex items-center justify-center shadow-sm" aria-label="Кошелек">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/>
@@ -264,7 +282,6 @@
           </svg>
         </button>
 
-        <!-- Правые кнопки: История и Сканер -->
         <div class="flex items-center gap-2.5">
           <button onclick="openModal('history')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="История транзакций">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -285,18 +302,14 @@
         </div>
       </header>
 
-      <!-- Промо-баннер -->
       <div id="promo-banner" class="relative flex items-center justify-between bg-[#FAFAFB] border border-[#E5E7EB] rounded-[16px] py-3 pl-3 pr-3.5 mb-5 transition-all duration-300">
         <div class="flex items-center gap-2.5 min-w-0">
-          <!-- Левый тонкий индикатор как на скриншоте -->
           <div class="w-[3.5px] h-4 rounded-full bg-[#9CA3AF] flex-shrink-0"></div>
-          <!-- Зеленый кружок со значком $ -->
           <div class="w-9 h-9 rounded-xl bg-[#DCFCE7] flex items-center justify-center flex-shrink-0">
             <div class="w-5 h-5 rounded-full border-[1.75px] border-[#16A34A] flex items-center justify-center text-[#16A34A] text-[11px] font-bold leading-none">
               $
             </div>
           </div>
-          <!-- Текст баннера -->
           <div class="min-w-0">
             <div class="text-[13.5px] font-semibold text-[#111827] leading-tight truncate">
               0% swap fees on selected stables
@@ -306,7 +319,6 @@
             </div>
           </div>
         </div>
-        <!-- Кнопка закрытия -->
         <button onclick="dismissPromo()" class="ml-2 p-1 text-[#9CA3AF] hover:text-[#4B5563] flex-shrink-0" aria-label="Закрыть баннер">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="6" x2="6" y2="18"/>
@@ -315,7 +327,6 @@
         </button>
       </div>
 
-      <!-- Блок главного баланса -->
       <section class="mb-6">
         <div id="main-balance" class="text-[40px] font-bold tracking-[-0.03em] text-[#0F172A] leading-[1.1]">
           $999,93
@@ -328,9 +339,7 @@
         </div>
       </section>
 
-      <!-- 4 кнопки быстрых действий -->
       <section class="grid grid-cols-4 gap-3 mb-7">
-        <!-- Отправить -->
         <button onclick="openModal('send')" class="ios-press flex flex-col items-center gap-2 group">
           <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -341,7 +350,6 @@
           <span class="text-[12.5px] font-medium text-[#111827]">Отправить</span>
         </button>
 
-        <!-- Получить -->
         <button onclick="openModal('receive')" class="ios-press flex flex-col items-center gap-2 group">
           <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -352,7 +360,6 @@
           <span class="text-[12.5px] font-medium text-[#111827]">Получить</span>
         </button>
 
-        <!-- Обменять (Синяя акцентная кнопка) -->
         <button onclick="openModal('swap')" class="ios-press flex flex-col items-center gap-2 group">
           <div class="w-full h-[58px] rounded-[18px] bg-[#3325F5] group-hover:bg-[#281CE0] flex items-center justify-center text-white shadow-sm">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -363,7 +370,6 @@
           <span class="text-[12.5px] font-medium text-[#111827]">Обменять</span>
         </button>
 
-        <!-- Купить -->
         <button onclick="openModal('buy')" class="ios-press flex flex-col items-center gap-2 group">
           <div class="w-full h-[58px] rounded-[18px] bg-[#F3F4F6] group-hover:bg-[#E5E7EB] flex items-center justify-center text-[#111827]">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
@@ -375,7 +381,6 @@
         </button>
       </section>
 
-      <!-- Секция Токены -->
       <section>
         <div onclick="hapticSelection()" class="inline-flex items-center gap-1.5 mb-3.5 cursor-pointer">
           <h2 class="text-[18px] font-bold text-[#0F172A] tracking-[-0.01em]">Токены</h2>
@@ -384,20 +389,16 @@
           </svg>
         </div>
 
-        <!-- Список токенов -->
         <div id="token-list" class="flex flex-col divide-y divide-transparent space-y-1">
           
-          <!-- 1. Tether USD (1000 USDT) -->
           <div onclick="openTokenDetail('usdt1')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
             <div class="flex items-center gap-3">
-              <!-- Иконка USDT + бейдж BNB -->
               <div class="relative w-[42px] h-[42px] flex-shrink-0">
                 <div class="w-full h-full rounded-full bg-[#26A17B] flex items-center justify-center text-white">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M13.5 10.6V8.5h4.8V5.5H5.7v3h4.8v2.1c-3.7.2-6.5.9-6.5 1.8s2.8 1.6 6.5 1.8v5.3h3v-5.3c3.7-.2 6.5-.9 6.5-1.8s-2.8-1.6-6.5-1.8zm-1.5 2.9c-3.2 0-5.4-.5-5.4-1.1 0-.5 1.8-.9 4.3-1.1v1.6c.4 0 .7.1 1.1.1s.7 0 1.1-.1v-1.6c2.5.2 4.3.6 4.3 1.1 0 .6-2.2 1.1-5.4 1.1z"/>
                   </svg>
                 </div>
-                <!-- Мини-бейдж BNB Chain -->
                 <div class="absolute -bottom-0.5 -right-0.5 w-[17px] h-[17px] rounded-full bg-[#181A20] ring-2 ring-white flex items-center justify-center">
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="#F3BA2F">
                     <path d="M12 2L7.5 6.5l1.7 1.7L12 5.4l2.8 2.8 1.7-1.7L12 2zm-7.5 7.5L2.8 11.2 4.5 13l1.7-1.8-1.7-1.7zm15 0l-1.7 1.7 1.7 1.8 1.7-1.8-1.7-1.7zM12 9.2L9.2 12 12 14.8 14.8 12 12 9.2zm0 9.4l-2.8-2.8-1.7 1.7L12 22l4.5-4.5-1.7-1.7-2.8 2.8z"/>
@@ -415,7 +416,6 @@
             </div>
           </div>
 
-          <!-- 2. BNB (0.0001 BNB) -->
           <div onclick="openTokenDetail('bnb')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-[42px] h-[42px] rounded-full bg-[#141519] flex items-center justify-center flex-shrink-0">
@@ -434,7 +434,6 @@
             </div>
           </div>
 
-          <!-- 3. Tether USD (3258 USDT) -->
           <div onclick="openTokenDetail('usdt2')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="relative w-[42px] h-[42px] flex-shrink-0">
@@ -460,7 +459,6 @@
             </div>
           </div>
 
-          <!-- 4. Solana (0 SOL) -->
           <div onclick="openTokenDetail('sol')" class="ios-press flex items-center justify-between py-2.5 px-1.5 -mx-1.5 rounded-2xl hover:bg-[#F9FAFB] cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-[42px] h-[42px] rounded-full bg-[#0B0D12] flex items-center justify-center flex-shrink-0">
@@ -490,7 +488,6 @@
 
         </div>
 
-        <!-- Кнопка "Посмотреть все >" как на нижней части скриншота -->
         <div class="mt-3">
           <button onclick="openModal('manage-tokens')" class="ios-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F3F4F6] text-[13.5px] font-semibold text-[#111827]">
             <span>Посмотреть все</span>
@@ -500,7 +497,6 @@
           </button>
         </div>
 
-        <!-- Секция Бесср. > (Бессрочные фьючерсы, виднеется в самом низу скриншота) -->
         <div class="mt-6 pt-1">
           <div onclick="switchTab(2)" class="inline-flex items-center gap-1.5 cursor-pointer mb-3">
             <h3 class="text-[17px] font-bold text-[#0F172A]">Бесср.</h3>
@@ -530,14 +526,13 @@
       </section>
     </main>
 
-    <!-- ==================== ВКЛАДКА 2: ТРЕНДЫ / РЫНОК (Иконка ↗) ==================== -->
+    <!-- ==================== ВКЛАДКА 2: ТРЕНДЫ / РЫНОК ==================== -->
     <main id="view-trending" class="tab-view hidden flex-1 px-4 pt-4 pb-32">
       <div class="flex items-center justify-between mb-5">
         <h1 class="text-[24px] font-bold text-[#0F172A]">Тренды рынка</h1>
         <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#EEF2FF] text-[#3325F5]">Live 24ч</span>
       </div>
 
-      <!-- Категории -->
       <div class="flex gap-2 overflow-x-auto no-scrollbar mb-5">
         <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#0F172A] text-white text-[13px] font-semibold whitespace-nowrap">Топ роста</button>
         <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-[13px] font-medium whitespace-nowrap">Мемы</button>
@@ -545,7 +540,6 @@
         <button onclick="hapticSelection()" class="px-3.5 py-1.5 rounded-full bg-[#F3F4F6] text-[#4B5563] text-[13px] font-medium whitespace-nowrap">BNB Chain</button>
       </div>
 
-      <!-- Список трендовых монет -->
       <div class="space-y-2.5">
         <div onclick="openModal('swap')" class="ios-press flex items-center justify-between p-3 rounded-2xl bg-[#F9FAFB] cursor-pointer">
           <div class="flex items-center gap-3">
@@ -605,14 +599,13 @@
       </div>
     </main>
 
-    <!-- ==================== ВКЛАДКА 3: EARN / БЕССРОЧНЫЕ (Иконка ∞) ==================== -->
+    <!-- ==================== ВКЛАДКА 3: EARN / БЕССРОЧНЫЕ ==================== -->
     <main id="view-earn" class="tab-view hidden flex-1 px-4 pt-4 pb-32">
       <div class="flex items-center justify-between mb-5">
         <h1 class="text-[24px] font-bold text-[#0F172A]">Earn & Бессрочные</h1>
         <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#16A34A]">APY до 18,5%</span>
       </div>
 
-      <!-- Карточка стейкинга стейблкоинов -->
       <div class="p-4 rounded-[20px] bg-gradient-to-br from-[#3325F5] to-[#584CF8] text-white mb-5 shadow-md">
         <div class="text-[12.5px] opacity-85 font-medium">Доходный пул стейблкоинов</div>
         <div class="text-[26px] font-bold mt-1">14,8% годовых</div>
@@ -659,27 +652,23 @@
       </div>
     </main>
 
-    <!-- Плавный нижний градиент под плавающим таббаром -->
+    <!-- Плавный нижний градиент -->
     <div class="bottom-fade-mask"></div>
 
     <!-- ============================================================
-         ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (ТОЧНАЯ КОПИЯ СО СКРИНШОТА)
+         ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР
          ============================================================ -->
     <nav class="floating-tabbar-wrapper" aria-label="Нижняя навигация">
       
-      <!-- Левая стеклянная пилюля с 3 вкладками -->
       <div class="glass-pill-nav">
-        <!-- Скользящий серый овал активной вкладки -->
         <div id="tab-indicator" class="tab-active-pill"></div>
 
-        <!-- Вкладка 1: Домик / Кошелек (как на скриншоте) -->
         <button id="tab-btn-0" onclick="switchTab(0)" class="nav-tab-btn active" aria-label="Кошелек">
           <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor">
             <path d="M11.35 3.22a1 1 0 0 1 1.3 0l7.5 6.43A1 1 0 0 1 20.5 10.4V19a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-8.6a1 1 0 0 1 .35-.75l7.5-6.43ZM9.5 14.75a.75.75 0 0 0 0 1.5h5a.75.75 0 0 0 0-1.5h-5Z"/>
           </svg>
         </button>
 
-        <!-- Вкладка 2: Растущий зигзаг-график ↗ (как на скриншоте) -->
         <button id="tab-btn-1" onclick="switchTab(1)" class="nav-tab-btn" aria-label="Тренды">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="21 7 13.5 14.5 9.5 10.5 3 17"/>
@@ -687,7 +676,6 @@
           </svg>
         </button>
 
-        <!-- Вкладка 3: Знак бесконечности ∞ (как на скриншоте) -->
         <button id="tab-btn-2" onclick="switchTab(2)" class="nav-tab-btn" aria-label="Earn и DeFi">
           <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/>
@@ -695,7 +683,6 @@
         </button>
       </div>
 
-      <!-- Правая отдельная круглая стеклянная кнопка поиска -->
       <button onclick="openModal('search')" class="glass-search-btn" aria-label="Поиск токенов">
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7.5"/>
@@ -707,19 +694,15 @@
 
   </div>
 
-  <!-- ============================================================
-       ИНТЕРАКТИВНЫЕ BOTTOM-SHEET МОДАЛКИ ДЛЯ ВСЕХ КНОПОК
-       ============================================================ -->
+  <!-- МОДАЛКИ -->
   <div id="modal-backdrop" class="sheet-backdrop" onclick="closeModalOnBackdrop(event)">
     <div class="sheet-panel" onclick="event.stopPropagation()">
-      <!-- Верхняя полоска для свайпа -->
       <div class="w-10 h-1 rounded-full bg-[#E5E7EB] mx-auto mb-4"></div>
       <div id="modal-content"></div>
     </div>
   </div>
 
   <script>
-    // Инициализация Telegram WebApp SDK
     (function initTelegram() {
       try {
         const tg = window.Telegram?.WebApp;
@@ -729,44 +712,29 @@
           if (tg.setHeaderColor) tg.setHeaderColor('#FFFFFF');
           if (tg.setBackgroundColor) tg.setBackgroundColor('#FFFFFF');
         }
-      } catch (e) {
-        console.log('Running outside Telegram environment');
-      }
+      } catch (e) {}
     })();
 
-    // ============================================================
-    // СИСТЕМА ВИБРООТКЛИКА (Telegram WebApp HapticFeedback)
-    // ============================================================
     function hapticImpact(style = 'light') {
-      try {
-        window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(style);
-      } catch (e) {}
+      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(style); } catch (e) {}
     }
 
     function hapticNotify(type = 'success') {
-      try {
-        window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred(type);
-      } catch (e) {}
+      try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred(type); } catch (e) {}
     }
 
     function hapticSelection() {
-      try {
-        window.Telegram?.WebApp?.HapticFeedback?.selectionChanged();
-      } catch (e) {}
+      try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch (e) {}
     }
 
-    // Скрытие промо-баннера
     function dismissPromo() {
       hapticImpact('light');
       const banner = document.getElementById('promo-banner');
       banner.style.opacity = '0';
       banner.style.transform = 'scale(0.96)';
-      setTimeout(() => {
-        banner.style.display = 'none';
-      }, 220);
+      setTimeout(() => { banner.style.display = 'none'; }, 220);
     }
 
-    // Переключение вкладок плавающего таббара
     let currentTab = 0;
     function switchTab(index) {
       if (currentTab === index) {
@@ -776,35 +744,25 @@
       currentTab = index;
       hapticSelection();
 
-      // Передвигаем стеклянный индикатор внутри левой пилюли
       const indicator = document.getElementById('tab-indicator');
       indicator.style.transform = `translateX(${index * 100}%)`;
 
-      // Обновляем стили кнопок
       [0, 1, 2].forEach((i) => {
         const btn = document.getElementById(`tab-btn-${i}`);
-        if (i === index) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
+        if (i === index) btn.classList.add('active');
+        else btn.classList.remove('active');
       });
 
-      // Переключаем экраны
       const views = ['view-home', 'view-trending', 'view-earn'];
       views.forEach((id, i) => {
         const el = document.getElementById(id);
-        if (i === index) {
-          el.classList.remove('hidden');
-        } else {
-          el.classList.add('hidden');
-        }
+        if (i === index) el.classList.remove('hidden');
+        else el.classList.add('hidden');
       });
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Копирование адреса без верхних уведомлений — с заменой текста кнопки на 1.5 сек
     let copyBtnTimer = null;
     function copyAddress(text) {
       const input = document.createElement('input');
@@ -830,7 +788,6 @@
       }
     }
 
-    // Валидация отправки
     function submitSend() {
       const addrInput = document.getElementById('send-addr');
       const amountInput = document.getElementById('send-amount');
@@ -854,7 +811,6 @@
       closeModal();
     }
 
-    // Валидация обмена
     function submitSwap() {
       const swapInput = document.getElementById('swap-in');
       const amount = parseFloat(swapInput?.value || '0');
@@ -869,7 +825,6 @@
       closeModal();
     }
 
-    // Переключение направления в обмене
     let swapReversed = false;
     function toggleSwapDirection() {
       hapticImpact('medium');
@@ -885,7 +840,6 @@
       }
     }
 
-    // Управление модальными окнами (Bottom Sheets)
     function openModal(type) {
       hapticImpact('light');
       const backdrop = document.getElementById('modal-backdrop');
@@ -921,7 +875,6 @@
           </div>
           <div class="flex flex-col items-center py-3">
             <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press p-4 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm mb-3 cursor-pointer">
-              <!-- Векторный стилизованный QR код -->
               <svg width="150" height="150" viewBox="0 0 100 100" fill="#0F172A">
                 <rect x="10" y="10" width="25" height="25" rx="4" fill="none" stroke="#0F172A" stroke-width="6"/>
                 <rect x="17" y="17" width="11" height="11" rx="2"/>
