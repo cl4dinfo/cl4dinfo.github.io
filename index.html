@@ -166,23 +166,17 @@
       height: 63px;
       flex-shrink: 0;
       border-radius: 50%;
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.56) 0%,
-        rgba(248, 250, 252, 0.44) 100%
-      );
-      backdrop-filter: blur(16px) saturate(185%);
-      -webkit-backdrop-filter: blur(16px) saturate(185%);
-      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: #0188ff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
       box-shadow:
-        0 10px 28px rgba(15, 23, 42, 0.08),
-        0 2px 6px rgba(15, 23, 42, 0.04),
-        inset 0 1px 1px rgba(255, 255, 255, 0.9);
+        0 10px 28px rgba(1, 136, 255, 0.35),
+        0 2px 6px rgba(1, 136, 255, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      color: #111827;
+      color: #FFFFFF;
       transform: translateZ(0);
       -webkit-transform: translateZ(0);
       backface-visibility: hidden;
@@ -192,6 +186,7 @@
     }
     .glass-search-btn:active {
       transform: scale(0.92) translateZ(0);
+      background: #0077e6;
     }
 
     /* Нижний градиентный фейд сделан ниже уровня размытия, чтобы не конфликтовать с backdrop-filter */
@@ -684,7 +679,7 @@
       </div>
 
       <button onclick="openModal('search')" class="glass-search-btn" aria-label="Поиск токенов">
-        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7.5"/>
           <line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
         </svg>
@@ -1157,3 +1152,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
