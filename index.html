@@ -70,7 +70,7 @@
     }
 
     /* ============================================================
-       ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР (GPU-стабилизация против мерцания)
+       ПЛАВАЮЩИЙ СТЕКЛЯННЫЙ ТАББАР
        ============================================================ */
     .floating-tabbar-wrapper {
       position: fixed;
@@ -85,14 +85,12 @@
       align-items: center;
       gap: 10px;
       pointer-events: none;
-      /* Принудительный композитный слой GPU без пересборки при скролле */
       transform: translate3d(0, 0, 0);
       -webkit-transform: translate3d(0, 0, 0);
       will-change: transform;
       isolation: isolate;
     }
 
-    /* Левая основная пилюля с 3 вкладками */
     .glass-pill-nav {
       pointer-events: auto;
       flex: 1;
@@ -115,7 +113,6 @@
       align-items: center;
       padding: 4px;
       position: relative;
-      /* Стабилизация рендеринга стекла в WebKit */
       transform: translateZ(0);
       -webkit-transform: translateZ(0);
       backface-visibility: hidden;
@@ -123,7 +120,6 @@
       contain: layout style paint;
     }
 
-    /* Плавающий индикатор активной вкладки внутри пилюли */
     .tab-active-pill {
       position: absolute;
       top: 4px;
@@ -159,7 +155,7 @@
       color: #0F172A;
     }
 
-    /* Правая отдельная круглая кнопка поиска */
+    /* Правая отдельная круглая кнопка поиска (уменьшенное мягкое свечение) */
     .glass-search-btn {
       pointer-events: auto;
       width: 63px;
@@ -167,11 +163,11 @@
       flex-shrink: 0;
       border-radius: 50%;
       background: #0188ff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow:
-        0 10px 28px rgba(1, 136, 255, 0.35),
-        0 2px 6px rgba(1, 136, 255, 0.2),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+        0 4px 12px rgba(1, 136, 255, 0.22),
+        0 1px 3px rgba(1, 136, 255, 0.14),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -189,7 +185,6 @@
       background: #0077e6;
     }
 
-    /* Нижний градиентный фейд сделан ниже уровня размытия, чтобы не конфликтовать с backdrop-filter */
     .bottom-fade-mask {
       position: fixed;
       bottom: 0;
@@ -203,6 +198,66 @@
       pointer-events: none;
       z-index: 30;
       transform: translateZ(0);
+    }
+
+    /* ============================================================
+       3D-КАРТОЧКА GRAM (ВКЛАДКА MONEY)
+       ============================================================ */
+    .gram-card-perspective {
+      perspective: 900px;
+    }
+
+    .gram-card-3d {
+      position: relative;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #1E96FC 0%, #0188FF 52%, #0066E6 100%);
+      box-shadow:
+        0 14px 30px -6px rgba(1, 136, 255, 0.36),
+        0 4px 10px -2px rgba(1, 136, 255, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out;
+      overflow: hidden;
+      will-change: transform;
+    }
+
+    /* Динамический световой блик при наклоне */
+    .gram-card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 35%),
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.10) 38%,
+        rgba(255, 255, 255, 0) 70%
+      );
+      mix-blend-mode: overlay;
+      transition: opacity 0.2s ease;
+    }
+
+    /* Фоновые искры / ромбики на карточке */
+    .gram-card-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px),
+        radial-gradient(circle at 64% 68%, rgba(255, 255, 255, 0.28) 1.2px, transparent 1.8px),
+        radial-gradient(circle at 52% 34%, rgba(255, 255, 255, 0.25) 1px, transparent 1.5px),
+        radial-gradient(circle at 75% 82%, rgba(255, 255, 255, 0.3) 1px, transparent 1.5px);
+    }
+
+    .gram-serial-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 9px;
+      line-height: 1.25;
+      letter-spacing: 0.08em;
+      color: rgba(10, 42, 92, 0.48);
+      font-weight: 600;
+      user-select: none;
     }
 
     /* Модальные окна / Bottom Sheet */
@@ -594,57 +649,215 @@
       </div>
     </main>
 
-    <!-- ==================== ВКЛАДКА 3: EARN / БЕССРОЧНЫЕ ==================== -->
-    <main id="view-earn" class="tab-view hidden flex-1 px-4 pt-4 pb-32">
-      <div class="flex items-center justify-between mb-5">
-        <h1 class="text-[24px] font-bold text-[#0F172A]">Earn & Бессрочные</h1>
-        <span class="text-[12px] font-semibold px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#16A34A]">APY до 18,5%</span>
+    <!-- ==================== ВКЛАДКА 3: MONEY / GRAM (КАК НА ФОТО) ==================== -->
+    <main id="view-earn" class="tab-view hidden flex-1 bg-[#F2F3F7] px-4 pt-3 pb-32">
+      
+      <!-- Верхняя панель навигации Money -->
+      <header class="flex items-center justify-between mb-4">
+        <button onclick="switchTab(0)" class="ios-press w-[38px] h-[38px] rounded-full bg-white flex items-center justify-center text-[#0F172A] shadow-xs" aria-label="Назад">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <h1 class="text-[17px] font-semibold text-[#0F172A]">Money</h1>
+
+        <div class="flex items-center bg-white rounded-full px-2.5 h-[38px] gap-2.5 shadow-xs">
+          <button onclick="openModal('scan')" class="ios-press text-[#0F172A] flex items-center justify-center" aria-label="Сканировать">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </button>
+          <button onclick="openModal('wallet-select')" class="ios-press text-[#0F172A] flex items-center justify-center" aria-label="Меню">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="12" r="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <circle cx="19" cy="12" r="2"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3D-карточка GRAM с реакцией на гироскоп и касание -->
+      <div class="gram-card-perspective mb-4">
+        <div id="gram-card-3d" onclick="requestMotionPermission()" class="gram-card-3d h-[186px] p-5 flex flex-col justify-between cursor-pointer">
+          <div class="gram-card-sparkles"></div>
+          <div class="gram-card-glare"></div>
+
+          <!-- Верхняя часть: баланс GRAM и USD -->
+          <div class="relative z-10 pr-12 mt-2">
+            <div class="flex items-center gap-2">
+              <!-- Иконка кристалла TON/GRAM -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 9.5L12 22L22 9.5L12 2Z" fill="white" fill-opacity="0.92"/>
+                <path d="M12 2L7.5 9.5H16.5L12 2Z" fill="#CBE7FF"/>
+                <path d="M12 22L7.5 9.5H16.5L12 22Z" fill="#E6F4FF"/>
+              </svg>
+              <span class="text-[26px] font-bold text-white tracking-[-0.02em] leading-none">
+                0,09 <span class="font-semibold text-white/75">GRAM</span>
+              </span>
+            </div>
+            <div class="text-[15px] font-medium text-white/85 mt-1.5">
+              $0,08
+            </div>
+          </div>
+
+          <!-- Нижний левый код CL4D -->
+          <div class="relative z-10 text-[13px] font-bold tracking-[0.04em] text-white/90">
+            CL4D
+          </div>
+
+          <!-- Правая белая мини-кнопка QR -->
+          <button onclick="event.stopPropagation(); openModal('receive')" class="ios-press absolute right-11 top-1/2 -translate-y-1/2 z-10 w-[44px] h-[34px] rounded-[9px] bg-white/95 shadow-sm flex items-center justify-center text-[#1E293B]" aria-label="Показать QR">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="6" height="6" rx="1"/>
+              <rect x="14" y="4" width="6" height="6" rx="1"/>
+              <rect x="4" y="14" width="6" height="6" rx="1"/>
+              <path d="M14 14h2v2h-2z"/>
+              <path d="M18 18h2v2h-2z"/>
+              <path d="M18 14h2"/>
+              <path d="M14 18h2"/>
+            </svg>
+          </button>
+
+          <!-- Вертикальный серийный номер справа -->
+          <div class="absolute right-2.5 top-3 bottom-3 z-10 flex items-center pointer-events-none">
+            <div class="gram-serial-vertical">
+              U080 DZAO ULGA ZWJZ NNRJ OYMI<br/>
+              HXWS NMVQ D7JV B7PJ M0D9 JDB2
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div class="p-4 rounded-[20px] bg-gradient-to-br from-[#3325F5] to-[#584CF8] text-white mb-5 shadow-md">
-        <div class="text-[12.5px] opacity-85 font-medium">Доходный пул стейблкоинов</div>
-        <div class="text-[26px] font-bold mt-1">14,8% годовых</div>
-        <div class="text-[13px] opacity-90 mt-1">Ежедневные выплаты в USDT без блокировки</div>
-        <button onclick="hapticNotify('success'); this.textContent='Внесено 1000 USDT ✓'; setTimeout(() => { this.textContent='Внести 1000 USDT'; }, 1500);" class="ios-press mt-3.5 px-4 py-2 rounded-full bg-white text-[#3325F5] text-[13px] font-bold">
-          Внести 1000 USDT
+      <!-- Две синие кнопки Add Funds и Send -->
+      <div class="grid grid-cols-2 gap-3 mb-3.5">
+        <button onclick="openModal('buy')" class="ios-press h-[48px] rounded-full bg-[#0188ff] hover:bg-[#0077e6] text-white font-semibold text-[15.5px] shadow-xs flex items-center justify-center">
+          Add Funds
+        </button>
+        <button onclick="openModal('send')" class="ios-press h-[48px] rounded-full bg-[#0188ff] hover:bg-[#0077e6] text-white font-semibold text-[15.5px] shadow-xs flex items-center justify-center">
+          Send
         </button>
       </div>
 
-      <h2 class="text-[16px] font-bold text-[#0F172A] mb-3">Доступные пулы</h2>
-      <div class="space-y-2.5">
-        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
-          <div>
-            <div class="font-semibold text-[15px]">USDT (BEP20) Flexible</div>
-            <div class="text-[12px] text-[#6B7280]">Мгновенный вывод</div>
+      <!-- Плашка Earn 15,06% per year -->
+      <div onclick="hapticSelection()" class="ios-press bg-white rounded-[18px] px-3.5 py-3 mb-3.5 flex items-center justify-between cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div class="flex items-center gap-3">
+          <div class="w-[40px] h-[40px] rounded-full bg-[#4ADE80]/20 flex items-center justify-center text-[#22C55E] flex-shrink-0">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/>
+              <polyline points="16 7 22 7 22 13"/>
+            </svg>
           </div>
-          <div class="text-right">
-            <div class="text-[15px] font-bold text-[#16A34A]">14,80%</div>
-            <div class="text-[11px] text-[#6B7280]">APR</div>
+          <div>
+            <div class="text-[15px] font-semibold text-[#0F172A] leading-tight">
+              Earn 15,06% per year
+            </div>
+            <div class="text-[13px] text-[#8E8E93] leading-tight mt-0.5">
+              Withdraw any time
+            </div>
           </div>
         </div>
-
-        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
-          <div>
-            <div class="font-semibold text-[15px]">BNB Native Staking</div>
-            <div class="text-[12px] text-[#6B7280]">Валидатор Trust</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[15px] font-bold text-[#16A34A]">5,45%</div>
-            <div class="text-[11px] text-[#6B7280]">APR</div>
-          </div>
-        </div>
-
-        <div onclick="hapticSelection()" class="ios-press flex items-center justify-between p-3.5 rounded-2xl bg-[#F9FAFB] cursor-pointer">
-          <div>
-            <div class="font-semibold text-[15px]">Solana (SOL) Staking</div>
-            <div class="text-[12px] text-[#6B7280]">Период 2 дня</div>
-          </div>
-          <div class="text-right">
-            <div class="text-[15px] font-bold text-[#16A34A]">7,90%</div>
-            <div class="text-[11px] text-[#6B7280]">APR</div>
-          </div>
-        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C7C7CC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
       </div>
+
+      <!-- Карточка с историей транзакций -->
+      <div class="bg-white rounded-[18px] px-3.5 py-1 divide-y divide-[#F2F3F7] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        
+        <!-- Транзакция 1: FogT|M -->
+        <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-[42px] h-[42px] rounded-full bg-[#111827] text-white flex items-center justify-center flex-shrink-0 overflow-hidden font-bold text-[11px]">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#E5E7EB" stroke-width="1.8">
+                <circle cx="12" cy="9" r="4"/>
+                <path d="M5 20c1.5-4 12.5-4 14 0"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug truncate">
+                FogT|M
+              </div>
+              <div class="text-[13.5px] text-[#111827] leading-snug">
+                Incoming transfer
+              </div>
+              <div class="text-[12.5px] text-[#8E8E93] leading-snug mt-0.5">
+                12 Dec at 7:00 PM
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 text-[15.5px] font-semibold text-[#22C55E] flex-shrink-0 ml-2">
+            <span>+0,1</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#38BDF8">
+              <path d="M12 2L2 9.5L12 22L22 9.5L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Транзакция 2: Outgoing -->
+        <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-[42px] h-[42px] rounded-full bg-gradient-to-tr from-[#334155] to-[#64748B] text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
+              HH
+            </div>
+            <div class="min-w-0">
+              <div class="text-[15.5px] font-semibold text-[#0F172A] leading-snug truncate">
+                𝒲𝒽𝒾𝓉ℯ
+              </div>
+              <div class="text-[13.5px] text-[#111827] leading-snug">
+                Outgoing transfer
+              </div>
+              <div class="text-[12.5px] text-[#8E8E93] leading-snug mt-0.5">
+                12 Dec at 12:29 PM
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 text-[15.5px] font-semibold text-[#0F172A] flex-shrink-0 ml-2">
+            <span>−0,1</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#38BDF8">
+              <path d="M12 2L2 9.5L12 22L22 9.5L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Транзакция 3: toniq -->
+        <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-[42px] h-[42px] rounded-full bg-gradient-to-br from-[#0284C7] to-[#1D4ED8] text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
+              TQ
+            </div>
+            <div class="min-w-0">
+              <div class="text-[15px] font-semibold text-[#0F172A] leading-snug truncate">
+                toniq|#people|#lòve
+              </div>
+              <div class="text-[13.5px] text-[#111827] leading-snug">
+                Incoming transfer
+              </div>
+              <div class="text-[12.5px] text-[#8E8E93] leading-snug mt-0.5">
+                06 Dec at 11:05 AM
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 text-[15.5px] font-semibold text-[#22C55E] flex-shrink-0 ml-2">
+            <span>+0,1</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#38BDF8">
+              <path d="M12 2L2 9.5L12 22L22 9.5L12 2Z"/>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Подпись под историей -->
+      <p class="text-[12.5px] text-[#8E8E93] mt-3 px-1">
+        Transactions under 0,1 Grams are hidden.
+      </p>
+
     </main>
 
     <!-- Плавный нижний градиент -->
@@ -755,7 +968,86 @@
         else el.classList.add('hidden');
       });
 
+      try {
+        const tg = window.Telegram?.WebApp;
+        if (tg?.setHeaderColor) {
+          tg.setHeaderColor(index === 2 ? '#F2F3F7' : '#FFFFFF');
+        }
+      } catch (e) {}
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       3D-НАКЛОН КАРТОЧКИ И БЛИК ОТ ГИРОСКОПА / ПАЛЬЦА / МЫШИ
+       ============================================================ */
+    (function initCard3D() {
+      const card = document.getElementById('gram-card-3d');
+      if (!card) return;
+
+      function applyTilt(rotateX, rotateY, glareX, glareY) {
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+      }
+
+      function resetTilt() {
+        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        card.style.setProperty('--glare-x', '50%');
+        card.style.setProperty('--glare-y', '35%');
+      }
+
+      // Интерактив от пальца / курсора
+      function handlePointerMove(clientX, clientY) {
+        const rect = card.getBoundingClientRect();
+        const x = (clientX - rect.left) / rect.width;   // 0..1
+        const y = (clientY - rect.top) / rect.height;   // 0..1
+        const rotateY = (x - 0.5) * 14;                 // -7..+7 deg
+        const rotateX = (0.5 - y) * 12;                 // -6..+6 deg
+        applyTilt(rotateX, rotateY, x * 100, y * 100);
+      }
+
+      card.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+      card.addEventListener('mouseleave', resetTilt);
+
+      card.addEventListener('touchmove', (e) => {
+        if (e.touches[0]) {
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      card.addEventListener('touchend', resetTilt);
+
+      // Интерактив от гироскопа телефона
+      let baseBeta = null;
+      let baseGamma = null;
+
+      window.addEventListener('deviceorientation', (event) => {
+        if (event.beta === null || event.gamma === null) return;
+        if (baseBeta === null) {
+          baseBeta = event.beta;
+          baseGamma = event.gamma;
+        }
+        const deltaGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
+        const deltaBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
+
+        const rotateY = (deltaGamma / 25) * 8;
+        const rotateX = -(deltaBeta / 25) * 7;
+        const glareX = 50 + (deltaGamma / 25) * 40;
+        const glareY = 40 + (deltaBeta / 25) * 35;
+
+        applyTilt(rotateX, rotateY, glareX, glareY);
+      });
+    })();
+
+    // Запрос разрешения на гироскоп для iOS 13+ при нажатии на карточку
+    let motionRequested = false;
+    function requestMotionPermission() {
+      hapticImpact('light');
+      if (motionRequested) return;
+      motionRequested = true;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
     }
 
     let copyBtnTimer = null;
@@ -843,18 +1135,18 @@
       const templates = {
         'send': `
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-[19px] font-bold">Отправить USDT</h3>
+            <h3 class="text-[19px] font-bold">Отправить</h3>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
           </div>
           <div class="space-y-3.5">
             <div>
-              <label class="text-[12px] font-semibold text-[#6B7280] block mb-1">Адрес получателя (BEP20)</label>
-              <input id="send-addr" type="text" placeholder="0x71C...89A4" class="w-full px-3.5 py-3 rounded-xl bg-[#F3F4F6] text-[14px] outline-none focus:ring-2 focus:ring-[#3325F5]" />
+              <label class="text-[12px] font-semibold text-[#6B7280] block mb-1">Адрес получателя</label>
+              <input id="send-addr" type="text" placeholder="0x71C...89A4 или адрес TON" class="w-full px-3.5 py-3 rounded-xl bg-[#F3F4F6] text-[14px] outline-none focus:ring-2 focus:ring-[#3325F5]" />
             </div>
             <div>
               <div class="flex justify-between text-[12px] font-semibold text-[#6B7280] mb-1">
-                <span>Сумма (USDT)</span>
-                <span onclick="hapticSelection(); document.getElementById('send-amount').value='1000'" class="text-[#3325F5] cursor-pointer">Макс: 1000 USDT</span>
+                <span>Сумма</span>
+                <span onclick="hapticSelection(); document.getElementById('send-amount').value='1000'" class="text-[#3325F5] cursor-pointer">Макс</span>
               </div>
               <input id="send-amount" type="number" placeholder="0.00" class="w-full px-3.5 py-3 rounded-xl bg-[#F3F4F6] text-[16px] font-semibold outline-none focus:ring-2 focus:ring-[#3325F5]" />
             </div>
@@ -879,13 +1171,13 @@
                 <rect x="17" y="72" width="11" height="11" rx="2"/>
                 <rect x="44" y="12" width="6" height="6"/><rect x="52" y="20" width="6" height="6"/>
                 <rect x="44" y="28" width="12" height="6"/><rect x="12" y="44" width="14" height="6"/>
-                <rect x="34" y="44" width="6" height="14"/><rect x="46" y="46" width="10" height="10" rx="2" fill="#3325F5"/>
+                <rect x="34" y="44" width="6" height="14"/><rect x="46" y="46" width="10" height="10" rx="2" fill="#0188ff"/>
                 <rect x="64" y="44" width="10" height="6"/><rect x="82" y="44" width="8" height="14"/>
                 <rect x="44" y="66" width="6" height="12"/><rect x="58" y="64" width="14" height="6"/>
                 <rect x="64" y="78" width="6" height="12"/><rect x="78" y="74" width="12" height="14"/>
               </svg>
             </div>
-            <div class="text-[12px] text-[#6B7280] mb-1">Ваш адрес BNB Smart Chain (BEP20)</div>
+            <div class="text-[12px] text-[#6B7280] mb-1">Ваш адрес кошелька (CL4D)</div>
             <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press text-[13px] font-mono font-semibold bg-[#F3F4F6] px-3.5 py-2 rounded-xl text-[#0F172A] mb-4 cursor-pointer flex items-center gap-2">
               <span>0x94A8...3F19C2B</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2">
@@ -938,20 +1230,20 @@
         `,
         'buy': `
           <div class="flex items-center justify-between mb-4">
-            <h3 class="text-[19px] font-bold">Купить криптовалюту</h3>
+            <h3 class="text-[19px] font-bold">Пополнить баланс</h3>
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
           </div>
           <div class="p-4 rounded-2xl bg-[#F3F4F6] text-center mb-4">
-            <div class="text-[12px] text-[#6B7280]">Сумма покупки</div>
+            <div class="text-[12px] text-[#6B7280]">Сумма пополнения</div>
             <div id="buy-usd-val" class="text-[32px] font-bold text-[#0F172A] my-1">$100,00</div>
-            <div id="buy-usdt-val" class="text-[13px] font-semibold text-[#16A34A]">≈ 100,00 USDT (BEP20)</div>
+            <div id="buy-usdt-val" class="text-[13px] font-semibold text-[#16A34A]">≈ 100,00 USDT / 112,5 GRAM</div>
           </div>
           <div class="flex gap-2 mb-4">
             <button onclick="selectBuyAmount(50, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#F3F4F6] font-semibold text-[13px]">$50</button>
             <button onclick="selectBuyAmount(100, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#0F172A] text-white font-semibold text-[13px]">$100</button>
             <button onclick="selectBuyAmount(500, this)" class="buy-amt-btn flex-1 py-2 rounded-xl bg-[#F3F4F6] font-semibold text-[13px]">$500</button>
           </div>
-          <button onclick="hapticNotify('success'); closeModal()" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px]">
+          <button onclick="hapticNotify('success'); closeModal()" class="ios-press w-full py-3.5 rounded-full bg-[#0188ff] text-white font-semibold text-[15px]">
             Купить через Apple Pay
           </button>
         `,
@@ -961,7 +1253,7 @@
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
           </div>
           <div class="relative mb-4">
-            <input id="search-input" oninput="filterSearchTokens(this.value)" type="text" placeholder="Название или адрес контракта..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F3F4F6] text-[14.5px] outline-none focus:ring-2 focus:ring-[#3325F5]" autofocus />
+            <input id="search-input" oninput="filterSearchTokens(this.value)" type="text" placeholder="Название или адрес контракта..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F3F4F6] text-[14.5px] outline-none focus:ring-2 focus:ring-[#0188ff]" autofocus />
             <svg class="w-4 h-4 text-[#6B7280] absolute left-3.5 top-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="11" cy="11" r="7.5"/><line x1="20.5" y1="20.5" x2="16.35" y2="16.35"/>
             </svg>
@@ -974,19 +1266,19 @@
               </div>
               <span class="font-semibold text-[14px]">$999,87</span>
             </div>
+            <div onclick="hapticSelection(); closeModal(); switchTab(2)" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="gram ton">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-[#0188ff] text-white font-bold flex items-center justify-center text-xs">💎</div>
+                <div><div class="font-semibold text-[14px]">GRAM</div><div class="text-[12px] text-[#6B7280]">TON Network</div></div>
+              </div>
+              <span class="font-semibold text-[14px]">$0,08</span>
+            </div>
             <div onclick="hapticSelection(); closeModal(); openTokenDetail('bnb')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="bnb smart chain">
               <div class="flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-[#141519] text-[#F3BA2F] font-bold flex items-center justify-center text-xs">BNB</div>
                 <div><div class="font-semibold text-[14px]">BNB</div><div class="text-[12px] text-[#6B7280]">Native Coin</div></div>
               </div>
               <span class="font-semibold text-[14px]">$0,0450</span>
-            </div>
-            <div onclick="hapticSelection(); closeModal(); openTokenDetail('sol')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="solana sol">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-[#0B0D12] text-[#00FFA3] font-bold flex items-center justify-center text-xs">SOL</div>
-                <div><div class="font-semibold text-[14px]">Solana</div><div class="text-[12px] text-[#6B7280]">Solana Network</div></div>
-              </div>
-              <span class="font-semibold text-[14px]">$0,00</span>
             </div>
           </div>
         `,
@@ -1030,8 +1322,8 @@
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
           </div>
           <div class="relative h-56 rounded-2xl bg-[#0F172A] flex flex-col items-center justify-center text-white overflow-hidden">
-            <div class="w-36 h-36 border-2 border-[#3325F5] rounded-2xl relative flex items-center justify-center">
-              <div class="w-full h-0.5 bg-[#3325F5] animate-pulse"></div>
+            <div class="w-36 h-36 border-2 border-[#0188ff] rounded-2xl relative flex items-center justify-center">
+              <div class="w-full h-0.5 bg-[#0188ff] animate-pulse"></div>
             </div>
             <p class="text-[12px] text-gray-300 mt-3">Наведите камеру на QR-код WalletConnect или адрес</p>
           </div>
@@ -1091,7 +1383,7 @@
       btn.classList.remove('bg-[#F3F4F6]');
       btn.classList.add('bg-[#0F172A]', 'text-white');
       document.getElementById('buy-usd-val').textContent = `$${amt},00`;
-      document.getElementById('buy-usdt-val').textContent = `≈ ${amt},00 USDT (BEP20)`;
+      document.getElementById('buy-usdt-val').textContent = `≈ ${amt},00 USDT / ${(amt * 1.125).toFixed(1)} GRAM`;
     }
 
     function openTokenDetail(tokenKey) {
@@ -1152,4 +1444,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
