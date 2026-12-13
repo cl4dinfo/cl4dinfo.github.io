@@ -200,12 +200,12 @@
     }
 
     /* ============================================================
-       3D-КАРТОЧКА GRAM: КРУГОВОЕ БРАШИРОВАНИЕ (RADIAL BRUSHED METAL)
+       3D-КАРТОЧКА GRAM: НЕРАВНОМЕРНОЕ КРУГОВОЕ БРАШИРОВАНИЕ
        ============================================================ */
     .gram-card-perspective {
       perspective: 1000px;
       -webkit-perspective: 1000px;
-      transform: translateZ(0);
+      filter: drop-shadow(0 16px 26px rgba(12, 121, 242, 0.26));
     }
 
     .gram-card-3d {
@@ -213,103 +213,117 @@
       height: 204px;
       border-radius: 24px;
       background:
-        radial-gradient(125% 115% at 8% 6%, #7BE0FF 0%, rgba(86, 198, 255, 0.85) 28%, rgba(25, 146, 255, 0.2) 62%, transparent 80%),
-        linear-gradient(142deg, #4BC6FF 0%, #1994FF 44%, #0C79F2 76%, #1886FF 100%);
-      box-shadow:
-        0 18px 34px -10px rgba(12, 121, 242, 0.38),
-        0 6px 14px -4px rgba(12, 121, 242, 0.20),
-        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.28),
-        inset 1.5px 0 1.5px rgba(255, 255, 255, 0.35),
-        inset -1.5px 0 1.5px rgba(255, 255, 255, 0.22);
+        radial-gradient(120% 110% at 10% 8%, #77DEFF 0%, rgba(76, 194, 255, 0.82) 30%, rgba(22, 142, 255, 0.18) 64%, transparent 82%),
+        linear-gradient(145deg, #4AC5FF 0%, #1994FF 45%, #0C79F2 78%, #1584FF 100%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
       transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
       transform-style: preserve-3d;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       will-change: transform;
       overflow: hidden;
-      contain: layout paint;
+      isolation: isolate;
     }
 
-    /* 1. Тончайшие концентрические микробороздки кругового браширования (жёстко закреплены на карточке) */
+    /* Неравномерные кольца кругового браширования (разная плотность и ширина как на фото) */
     .gram-brushed-grooves {
       position: absolute;
       inset: 0;
       pointer-events: none;
       background:
         repeating-radial-gradient(
-          circle at 50% 50%,
-          rgba(255, 255, 255, 0.085) 0px,
-          rgba(255, 255, 255, 0.085) 0.8px,
-          rgba(6, 52, 118, 0.045) 0.8px,
-          rgba(6, 52, 118, 0.045) 1.6px,
-          transparent 1.6px,
-          transparent 3px
+          circle at 52% 48%,
+          rgba(255, 255, 255, 0.10) 0px,
+          rgba(255, 255, 255, 0.10) 0.7px,
+          transparent 0.7px,
+          transparent 2.4px,
+          rgba(255, 255, 255, 0.06) 2.4px,
+          rgba(255, 255, 255, 0.06) 3.1px,
+          transparent 3.1px,
+          transparent 6.2px
+        ),
+        repeating-radial-gradient(
+          circle at 52% 48%,
+          rgba(6, 54, 122, 0.05) 0px,
+          rgba(6, 54, 122, 0.05) 1.1px,
+          transparent 1.1px,
+          transparent 4.5px,
+          rgba(255, 255, 255, 0.075) 4.5px,
+          rgba(255, 255, 255, 0.075) 5.2px,
+          transparent 5.2px,
+          transparent 10.5px
         );
       mix-blend-mode: overlay;
-      opacity: 0.95;
+      opacity: 0.96;
     }
 
-    /* 2. Анизотропные конические световые лопасти (эффект точёного/брашированного металла от центра) */
+    /* Конические переливы шлифовки при наклоне карточки */
     .gram-brushed-sheen {
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 520px;
-      height: 520px;
-      margin-left: -260px;
-      margin-top: -260px;
+      width: 540px;
+      height: 540px;
+      margin-left: -270px;
+      margin-top: -270px;
       pointer-events: none;
       background:
         conic-gradient(
-          from 35deg at 50% 50%,
-          rgba(255, 255, 255, 0.26) 0deg,
-          rgba(255, 255, 255, 0.02) 48deg,
-          rgba(10, 62, 140, 0.14) 95deg,
-          rgba(255, 255, 255, 0.03) 142deg,
-          rgba(255, 255, 255, 0.28) 182deg,
-          rgba(255, 255, 255, 0.02) 230deg,
-          rgba(10, 62, 140, 0.14) 275deg,
-          rgba(255, 255, 255, 0.03) 322deg,
-          rgba(255, 255, 255, 0.26) 360deg
+          from 25deg at 52% 48%,
+          rgba(255, 255, 255, 0.24) 0deg,
+          rgba(255, 255, 255, 0.02) 54deg,
+          rgba(9, 58, 132, 0.11) 104deg,
+          rgba(255, 255, 255, 0.04) 152deg,
+          rgba(255, 255, 255, 0.26) 196deg,
+          rgba(255, 255, 255, 0.02) 244deg,
+          rgba(9, 58, 132, 0.12) 292deg,
+          rgba(255, 255, 255, 0.03) 334deg,
+          rgba(255, 255, 255, 0.24) 360deg
         );
       mix-blend-mode: soft-light;
       will-change: transform;
       transform: rotate(0deg);
     }
 
-    /* 3. Мягкий световой блик при наклоне */
+    /* Мягкий световой блик при наклоне */
     .gram-card-glare {
       position: absolute;
       inset: -25%;
       pointer-events: none;
       background: radial-gradient(
         circle at center,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(173, 232, 255, 0.12) 34%,
-        rgba(255, 255, 255, 0) 68%
+        rgba(255, 255, 255, 0.30) 0%,
+        rgba(173, 232, 255, 0.10) 36%,
+        rgba(255, 255, 255, 0) 70%
       );
       mix-blend-mode: overlay;
       will-change: transform;
       transform: translate3d(0px, 0px, 0px);
     }
 
-    /* Ровные звёзды, закреплённые на карточке: медленно появляются и исчезают */
+    /* Ровные звёзды, прикреплённые к карточке: без поворотов, плавно появляются и гаснут */
     .gram-star {
       position: absolute;
       pointer-events: none;
       color: rgba(255, 255, 255, 0.88);
       opacity: 0;
       will-change: opacity;
-      animation: starEvenFade var(--star-dur, 7.6s) ease-in-out var(--star-delay, 0s) infinite;
+      animation: starFadeCycle var(--star-dur, 5.2s) ease-in-out var(--star-delay, 0s) infinite;
     }
 
-    @keyframes starEvenFade {
-      0% { opacity: 0; }
-      24% { opacity: 0.85; }
-      52% { opacity: 0.6; }
-      76% { opacity: 0.82; }
-      100% { opacity: 0; }
+    @keyframes starFadeCycle {
+      0% {
+        opacity: 0;
+      }
+      42% {
+        opacity: 0.88;
+      }
+      58% {
+        opacity: 0.88;
+      }
+      100% {
+        opacity: 0;
+      }
     }
 
     .gram-pill-badge {
@@ -710,16 +724,16 @@
     <!-- ==================== ВКЛАДКА 3: MONEY / GRAM ==================== -->
     <main id="view-earn" class="tab-view hidden flex-1 bg-[#F2F3F7] px-4 pt-4 pb-32">
 
-      <!-- 3D-КАРТОЧКА GRAM (КРУГОВОЕ БРАШИРОВАНИЕ / РАДИАЛЬНАЯ ШЛИФОВКА) -->
+      <!-- 3D-КАРТОЧКА GRAM -->
       <div class="gram-card-perspective mb-4">
         <div id="gram-card-3d" onclick="requestMotionPermission()" class="gram-card-3d px-5 py-4 flex flex-col justify-between items-center text-center cursor-pointer">
           
-          <!-- Слои кругового браширования (жёстко привязаны к карточке) -->
+          <!-- Слои неравномерного кругового браширования (привязаны к карточке) -->
           <div class="gram-brushed-grooves"></div>
           <div id="gram-brushed-sheen" class="gram-brushed-sheen"></div>
           <div id="gram-card-glare" class="gram-card-glare"></div>
 
-          <!-- Ровные звёзды, закреплённые на карточке -->
+          <!-- Звёзды: привязаны к карточке, без поворота, меняют координаты при новом появлении -->
           <div id="gram-stars-layer" class="absolute inset-0 pointer-events-none z-10"></div>
 
           <div class="h-1"></div>
@@ -1006,7 +1020,8 @@
     }
 
     /* ============================================================
-       РОВНЫЕ ЗВЁЗДЫ НА КАРТОЧКЕ: ПЛАВНО ПОЯВЛЯЮТСЯ И ИСЧЕЗАЮТ
+       ЗВЁЗДЫ НА КАРТОЧКЕ: ЖЁСТКО ПРИКРЕПЛЕНЫ, БЕЗ ПОВОРОТА,
+       МЕНЯЮТ КООРДИНАТЫ СТРОГО ПРИ НОВОМ ПОЯВЛЕНИИ (opacity = 0)
        ============================================================ */
     (function initCardStars() {
       const layer = document.getElementById('gram-stars-layer');
@@ -1014,20 +1029,35 @@
 
       const starSvg = `
         <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%">
-          <path d="M12 1L14.3 9.7L23 12L14.3 14.3L12 23L9.7 14.3L1 12L9.7 9.7L12 1Z"/>
+          <path d="M12 1.5C12.35 7.4 16.6 11.65 22.5 12C16.6 12.35 12.35 16.6 12 22.5C11.65 16.6 7.4 12.35 1.5 12C7.4 11.65 11.65 7.4 12 1.5Z"/>
         </svg>
       `;
 
       const spots = [
-        { left: '8%',  top: '15%', size: 11 },
-        { left: '22%', top: '12%', size: 9 },
-        { left: '82%', top: '15%', size: 10 },
-        { left: '89%', top: '48%', size: 11 },
-        { left: '78%', top: '76%', size: 10 },
-        { left: '16%', top: '76%', size: 9 },
-        { left: '65%', top: '18%', size: 9 },
-        { left: '10%', top: '46%', size: 10 }
+        { left: '8%',  top: '14%', size: 10 },
+        { left: '21%', top: '10%', size: 8 },
+        { left: '36%', top: '16%', size: 7 },
+        { left: '66%', top: '12%', size: 8 },
+        { left: '83%', top: '15%', size: 10 },
+        { left: '90%', top: '42%', size: 9 },
+        { left: '84%', top: '76%', size: 10 },
+        { left: '68%', top: '82%', size: 8 },
+        { left: '28%', top: '82%', size: 8 },
+        { left: '12%', top: '76%', size: 9 },
+        { left: '7%',  top: '46%', size: 8 }
       ];
+
+      let spotCursor = 0;
+      function pickNextSpot(excludeIdx) {
+        for (let attempt = 0; attempt < spots.length; attempt++) {
+          const idx = (spotCursor + attempt) % spots.length;
+          if (idx !== excludeIdx) {
+            spotCursor = (idx + 1) % spots.length;
+            return { idx, spot: spots[idx] };
+          }
+        }
+        return { idx: 0, spot: spots[0] };
+      }
 
       const starCount = 5;
 
@@ -1036,26 +1066,29 @@
         el.className = 'gram-star';
         el.innerHTML = starSvg;
 
-        const durationMs = 7400 + i * 1150;
-        el.style.setProperty('--star-dur', `${durationMs}ms`);
-        el.style.setProperty('--star-delay', `${-(i * 1500)}ms`);
-
-        let cursor = i * 2;
-        function applySpot() {
-          const spot = spots[cursor % spots.length];
-          el.style.left = spot.left;
-          el.style.top = spot.top;
-          el.style.width = `${spot.size}px`;
-          el.style.height = `${spot.size}px`;
+        let currentSpotIdx = -1;
+        function placeAtSpot() {
+          const picked = pickNextSpot(currentSpotIdx);
+          currentSpotIdx = picked.idx;
+          el.style.left = picked.spot.left;
+          el.style.top = picked.spot.top;
+          el.style.width = `${picked.spot.size}px`;
+          el.style.height = `${picked.spot.size}px`;
         }
 
-        applySpot();
-        layer.appendChild(el);
+        placeAtSpot();
 
-        setInterval(() => {
-          cursor += 1 + Math.floor(Math.random() * 2);
-          applySpot();
-        }, durationMs);
+        const durationMs = 4600 + i * 750;
+        const delayMs = -(i * 920);
+        el.style.setProperty('--star-dur', `${durationMs}ms`);
+        el.style.setProperty('--star-delay', `${delayMs}ms`);
+
+        // При завершении каждого цикла (когда opacity снова становится 0) переносим звезду в новую точку
+        el.addEventListener('animationiteration', () => {
+          placeAtSpot();
+        });
+
+        layer.appendChild(el);
       }
     })();
 
@@ -1145,12 +1178,11 @@
         const nx = x - 0.5;
         const ny = y - 0.5;
 
-        const ry = nx * 16;
-        const rx = -ny * 14;
-        const gx = nx * 84;
-        const gy = ny * 52;
-        // Поворот световых конусов кругового браширования при изменении угла падения света
-        const sheenAngle = nx * 42 - ny * 26;
+        const ry = nx * 15;
+        const rx = -ny * 13;
+        const gx = nx * 80;
+        const gy = ny * 48;
+        const sheenAngle = nx * 38 - ny * 24;
 
         setTargetState(rx, ry, gx, gy, sheenAngle);
       }
