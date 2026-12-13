@@ -155,7 +155,6 @@
       color: #0F172A;
     }
 
-    /* Правая отдельная круглая кнопка поиска (уменьшенное мягкое свечение) */
     .glass-search-btn {
       pointer-events: auto;
       width: 63px;
@@ -201,63 +200,74 @@
     }
 
     /* ============================================================
-       3D-КАРТОЧКА GRAM (ВКЛАДКА MONEY)
+       3D-КАРТОЧКА GRAM (КАК НА СКРИНШОТЕ, ПЛАВНЫЕ 60/120 FPS)
        ============================================================ */
     .gram-card-perspective {
-      perspective: 900px;
+      perspective: 1000px;
+      -webkit-perspective: 1000px;
+      transform: translateZ(0);
     }
 
     .gram-card-3d {
       position: relative;
-      border-radius: 22px;
-      background: linear-gradient(135deg, #1E96FC 0%, #0188FF 52%, #0066E6 100%);
+      height: 204px;
+      border-radius: 24px;
+      /* Свет и градиент строго по референсу: светлый бирюзово-голубой верхний левый угол -> глубокий синий низ и право */
+      background:
+        radial-gradient(125% 115% at 8% 6%, #7BE0FF 0%, rgba(86, 198, 255, 0.85) 28%, rgba(25, 146, 255, 0.2) 62%, transparent 80%),
+        linear-gradient(142deg, #4BC6FF 0%, #1994FF 44%, #0C79F2 76%, #1886FF 100%);
       box-shadow:
-        0 14px 30px -6px rgba(1, 136, 255, 0.36),
-        0 4px 10px -2px rgba(1, 136, 255, 0.18),
-        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        0 18px 34px -10px rgba(12, 121, 242, 0.38),
+        0 6px 14px -4px rgba(12, 121, 242, 0.20),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.28),
+        inset 1.5px 0 1.5px rgba(255, 255, 255, 0.35),
+        inset -1.5px 0 1.5px rgba(255, 255, 255, 0.22);
+      /* Важно: без CSS transition на transform, чтобы rAF работал на нативных 60/120 Гц без рывков */
+      transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
       transform-style: preserve-3d;
-      transition: transform 0.14s ease-out;
-      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
       will-change: transform;
+      overflow: hidden;
+      contain: layout paint;
     }
 
-    /* Динамический световой блик при наклоне */
+    /* Диагональный стеклянный световой срез как на референсе */
+    .gram-card-glass-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.24) 0%,
+        rgba(255, 255, 255, 0.10) 41.5%,
+        rgba(255, 255, 255, 0.0) 42%,
+        rgba(255, 255, 255, 0.0) 100%
+      );
+    }
+
+    /* Динамический световой блик, управляемый GPU */
     .gram-card-glare {
       position: absolute;
-      inset: 0;
+      inset: -20%;
       pointer-events: none;
       background: radial-gradient(
-        circle at var(--glare-x, 50%) var(--glare-y, 35%),
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.10) 38%,
-        rgba(255, 255, 255, 0) 70%
+        circle at center,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.14) 32%,
+        rgba(255, 255, 255, 0) 65%
       );
-      mix-blend-mode: overlay;
-      transition: opacity 0.2s ease;
+      mix-blend-mode: soft-light;
+      will-change: transform;
+      transform: translate3d(0px, 0px, 0px);
     }
 
-    /* Фоновые искры / ромбики на карточке */
-    .gram-card-sparkles {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.35) 1px, transparent 1.5px),
-        radial-gradient(circle at 64% 68%, rgba(255, 255, 255, 0.28) 1.2px, transparent 1.8px),
-        radial-gradient(circle at 52% 34%, rgba(255, 255, 255, 0.25) 1px, transparent 1.5px),
-        radial-gradient(circle at 75% 82%, rgba(255, 255, 255, 0.3) 1px, transparent 1.5px);
-    }
-
-    .gram-serial-vertical {
-      writing-mode: vertical-rl;
-      text-orientation: mixed;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 9px;
-      line-height: 1.25;
-      letter-spacing: 0.08em;
-      color: rgba(10, 42, 92, 0.48);
-      font-weight: 600;
-      user-select: none;
+    /* Капсула +1.47% · 0.024 GRAM > */
+    .gram-pill-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
 
     /* Модальные окна / Bottom Sheet */
@@ -649,7 +659,7 @@
       </div>
     </main>
 
-    <!-- ==================== ВКЛАДКА 3: MONEY / GRAM (КАК НА ФОТО) ==================== -->
+    <!-- ==================== ВКЛАДКА 3: MONEY / GRAM ==================== -->
     <main id="view-earn" class="tab-view hidden flex-1 bg-[#F2F3F7] px-4 pt-3 pb-32">
       
       <!-- Верхняя панель навигации Money -->
@@ -682,55 +692,70 @@
         </div>
       </header>
 
-      <!-- 3D-карточка GRAM с реакцией на гироскоп и касание -->
+      <!-- 3D-КАРТОЧКА GRAM (ПОЛНОСТЬЮ ПЕРЕДЕЛАНА ПО СКРИНШОТУ + 60/120 FPS) -->
       <div class="gram-card-perspective mb-4">
-        <div id="gram-card-3d" onclick="requestMotionPermission()" class="gram-card-3d h-[186px] p-5 flex flex-col justify-between cursor-pointer">
-          <div class="gram-card-sparkles"></div>
-          <div class="gram-card-glare"></div>
+        <div id="gram-card-3d" onclick="requestMotionPermission()" class="gram-card-3d px-5 py-4 flex flex-col justify-between items-center text-center cursor-pointer">
+          
+          <!-- Слой стеклянного среза и GPU-блика -->
+          <div class="gram-card-glass-sheen"></div>
+          <div id="gram-card-glare" class="gram-card-glare"></div>
 
-          <!-- Верхняя часть: баланс GRAM и USD -->
-          <div class="relative z-10 pr-12 mt-2">
-            <div class="flex items-center gap-2">
-              <!-- Иконка кристалла TON/GRAM -->
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L2 9.5L12 22L22 9.5L12 2Z" fill="white" fill-opacity="0.92"/>
-                <path d="M12 2L7.5 9.5H16.5L12 2Z" fill="#CBE7FF"/>
-                <path d="M12 22L7.5 9.5H16.5L12 22Z" fill="#E6F4FF"/>
+          <!-- 4-конечные звёздочки-искорки как на скрине -->
+          <svg class="absolute left-5 top-4 w-3.5 h-3.5 text-white/75 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
+          </svg>
+          <svg class="absolute right-8 top-1/2 -translate-y-1/2 w-3 h-3 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
+          </svg>
+          <svg class="absolute right-20 bottom-3.5 w-3 h-3 text-white/65 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
+          </svg>
+          <div class="absolute left-12 bottom-9 w-1 h-1 rounded-full bg-white/45 pointer-events-none"></div>
+          <div class="absolute right-12 top-6 w-1 h-1 rounded-full bg-white/40 pointer-events-none"></div>
+
+          <!-- Верхний отступ для идеальной центровки -->
+          <div class="h-1"></div>
+
+          <!-- Центральный блок: Баланс и капсула прироста -->
+          <div class="relative z-10 flex flex-col items-center">
+            <div class="flex items-baseline justify-center text-white leading-none">
+              <span class="text-[42px] font-bold tracking-[-0.03em]">1</span>
+              <span class="text-[31px] font-bold tracking-[-0.02em]">.64</span>
+              <span class="text-[28px] font-bold tracking-[-0.01em] ml-2">GRAM</span>
+            </div>
+
+            <button
+              onclick="event.stopPropagation(); hapticSelection()"
+              class="ios-press gram-pill-badge mt-2.5 px-3.5 py-1 rounded-full inline-flex items-center gap-1 text-[13.5px] font-medium text-white/95"
+            >
+              <span>+1.47%</span>
+              <span class="opacity-75">·</span>
+              <span>0.024 GRAM</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="opacity-85 ml-0.5">
+                <polyline points="9 18 15 12 9 6"/>
               </svg>
-              <span class="text-[26px] font-bold text-white tracking-[-0.02em] leading-none">
-                0,09 <span class="font-semibold text-white/75">GRAM</span>
-              </span>
-            </div>
-            <div class="text-[15px] font-medium text-white/85 mt-1.5">
-              $0,08
-            </div>
+            </button>
           </div>
 
-          <!-- Нижний левый код CL4D -->
-          <div class="relative z-10 text-[13px] font-bold tracking-[0.04em] text-white/90">
-            CL4D
-          </div>
-
-          <!-- Правая белая мини-кнопка QR -->
-          <button onclick="event.stopPropagation(); openModal('receive')" class="ios-press absolute right-11 top-1/2 -translate-y-1/2 z-10 w-[44px] h-[34px] rounded-[9px] bg-white/95 shadow-sm flex items-center justify-center text-[#1E293B]" aria-label="Показать QR">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="4" y="4" width="6" height="6" rx="1"/>
-              <rect x="14" y="4" width="6" height="6" rx="1"/>
-              <rect x="4" y="14" width="6" height="6" rx="1"/>
-              <path d="M14 14h2v2h-2z"/>
-              <path d="M18 18h2v2h-2z"/>
-              <path d="M18 14h2"/>
-              <path d="M14 18h2"/>
+          <!-- Нижний блок: Адрес кошелька с иконкой TON и стрелочками -->
+          <button
+            id="gram-card-addr-btn"
+            onclick="event.stopPropagation(); copyCardAddress('UQAKae9X8m2Lp4nQ7vR1sT5wY8zB3cF6hJ0kL9mN2pQ4IWrz1W')"
+            class="ios-press relative z-10 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white/95 tracking-[0.01em] py-0.5 px-2 rounded-lg"
+          >
+            <!-- Иконка кристалла TON -->
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
+              <path d="M4.5 6.5h15l-7.5 13-7.5-13z"/>
+              <line x1="12" y1="6.5" x2="12" y2="19.5"/>
+            </svg>
+            <span id="gram-card-addr-text">UQAKae···IWrz1W</span>
+            <!-- Двойная стрелочка вверх/вниз -->
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="opacity-80">
+              <polyline points="8 9 12 5 16 9"/>
+              <polyline points="16 15 12 19 8 15"/>
             </svg>
           </button>
 
-          <!-- Вертикальный серийный номер справа -->
-          <div class="absolute right-2.5 top-3 bottom-3 z-10 flex items-center pointer-events-none">
-            <div class="gram-serial-vertical">
-              U080 DZAO ULGA ZWJZ NNRJ OYMI<br/>
-              HXWS NMVQ D7JV B7PJ M0D9 JDB2
-            </div>
-          </div>
         </div>
       </div>
 
@@ -770,7 +795,6 @@
       <!-- Карточка с историей транзакций -->
       <div class="bg-white rounded-[18px] px-3.5 py-1 divide-y divide-[#F2F3F7] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         
-        <!-- Транзакция 1: FogT|M -->
         <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-[42px] h-[42px] rounded-full bg-[#111827] text-white flex items-center justify-center flex-shrink-0 overflow-hidden font-bold text-[11px]">
@@ -799,7 +823,6 @@
           </div>
         </div>
 
-        <!-- Транзакция 2: Outgoing -->
         <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-[42px] h-[42px] rounded-full bg-gradient-to-tr from-[#334155] to-[#64748B] text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
@@ -825,7 +848,6 @@
           </div>
         </div>
 
-        <!-- Транзакция 3: toniq -->
         <div onclick="hapticImpact('light')" class="ios-press py-3 flex items-start justify-between cursor-pointer">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-[42px] h-[42px] rounded-full bg-gradient-to-br from-[#0284C7] to-[#1D4ED8] text-white flex items-center justify-center flex-shrink-0 font-bold text-xs">
@@ -853,7 +875,6 @@
 
       </div>
 
-      <!-- Подпись под историей -->
       <p class="text-[12.5px] text-[#8E8E93] mt-3 px-1">
         Transactions under 0,1 Grams are hidden.
       </p>
@@ -979,45 +1000,105 @@
     }
 
     /* ============================================================
-       3D-НАКЛОН КАРТОЧКИ И БЛИК ОТ ГИРОСКОПА / ПАЛЬЦА / МЫШИ
+       60 / 120 FPS 3D-НАКЛОН КАРТОЧКИ (rAF + LERP + GPU LAYER)
        ============================================================ */
     (function initCard3D() {
       const card = document.getElementById('gram-card-3d');
+      const glare = document.getElementById('gram-card-glare');
       if (!card) return;
 
-      function applyTilt(rotateX, rotateY, glareX, glareY) {
-        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-        card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
-        card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+      let targetRX = 0;
+      let targetRY = 0;
+      let currentRX = 0;
+      let currentRY = 0;
+
+      let targetGX = 0;
+      let targetGY = 0;
+      let currentGX = 0;
+      let currentGY = 0;
+
+      let rafId = null;
+
+      function updateLoop() {
+        // Плавная пружинная интерполяция (lerp)
+        currentRX += (targetRX - currentRX) * 0.16;
+        currentRY += (targetRY - currentRY) * 0.16;
+        currentGX += (targetGX - currentGX) * 0.16;
+        currentGY += (targetGY - currentGY) * 0.16;
+
+        card.style.transform = `translate3d(0, 0, 0) rotateX(${currentRX.toFixed(3)}deg) rotateY(${currentRY.toFixed(3)}deg)`;
+        if (glare) {
+          glare.style.transform = `translate3d(${currentGX.toFixed(2)}px, ${currentGY.toFixed(2)}px, 0)`;
+        }
+
+        // Останавливаем цикл, когда карточка вернулась в покой (экономия батареи)
+        if (
+          Math.abs(targetRX - currentRX) > 0.01 ||
+          Math.abs(targetRY - currentRY) > 0.01 ||
+          Math.abs(targetGX - currentGX) > 0.05 ||
+          Math.abs(targetGY - currentGY) > 0.05
+        ) {
+          rafId = requestAnimationFrame(updateLoop);
+        } else {
+          rafId = null;
+        }
+      }
+
+      function scheduleRender() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(updateLoop);
+        }
+      }
+
+      function setTargetTilt(rx, ry, gx, gy) {
+        targetRX = rx;
+        targetRY = ry;
+        targetGX = gx;
+        targetGY = gy;
+        scheduleRender();
       }
 
       function resetTilt() {
-        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        card.style.setProperty('--glare-x', '50%');
-        card.style.setProperty('--glare-y', '35%');
+        setTargetTilt(0, 0, 0, 0);
       }
 
-      // Интерактив от пальца / курсора
+      let cachedRect = null;
+      function updateRect() {
+        cachedRect = card.getBoundingClientRect();
+      }
+
       function handlePointerMove(clientX, clientY) {
-        const rect = card.getBoundingClientRect();
-        const x = (clientX - rect.left) / rect.width;   // 0..1
-        const y = (clientY - rect.top) / rect.height;   // 0..1
-        const rotateY = (x - 0.5) * 14;                 // -7..+7 deg
-        const rotateX = (0.5 - y) * 12;                 // -6..+6 deg
-        applyTilt(rotateX, rotateY, x * 100, y * 100);
+        if (!cachedRect) updateRect();
+        const x = Math.max(0, Math.min(1, (clientX - cachedRect.left) / cachedRect.width));
+        const y = Math.max(0, Math.min(1, (clientY - cachedRect.top) / cachedRect.height));
+
+        const ry = (x - 0.5) * 16;   // -8..+8 deg
+        const rx = (0.5 - y) * 14;   // -7..+7 deg
+        const gx = (x - 0.5) * 70;   // смещение блика в px
+        const gy = (y - 0.5) * 45;
+
+        setTargetTilt(rx, ry, gx, gy);
       }
 
-      card.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
-      card.addEventListener('mouseleave', resetTilt);
+      card.addEventListener('mouseenter', updateRect);
+      card.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY), { passive: true });
+      card.addEventListener('mouseleave', () => {
+        cachedRect = null;
+        resetTilt();
+      });
 
+      card.addEventListener('touchstart', updateRect, { passive: true });
       card.addEventListener('touchmove', (e) => {
         if (e.touches[0]) {
           handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
         }
       }, { passive: true });
-      card.addEventListener('touchend', resetTilt);
+      card.addEventListener('touchend', () => {
+        cachedRect = null;
+        resetTilt();
+      }, { passive: true });
 
-      // Интерактив от гироскопа телефона
+      // Гироскоп телефона
       let baseBeta = null;
       let baseGamma = null;
 
@@ -1030,16 +1111,15 @@
         const deltaGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
         const deltaBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
 
-        const rotateY = (deltaGamma / 25) * 8;
-        const rotateX = -(deltaBeta / 25) * 7;
-        const glareX = 50 + (deltaGamma / 25) * 40;
-        const glareY = 40 + (deltaBeta / 25) * 35;
+        const ry = (deltaGamma / 25) * 9;
+        const rx = -(deltaBeta / 25) * 8;
+        const gx = (deltaGamma / 25) * 45;
+        const gy = (deltaBeta / 25) * 30;
 
-        applyTilt(rotateX, rotateY, glareX, glareY);
-      });
+        setTargetTilt(rx, ry, gx, gy);
+      }, { passive: true });
     })();
 
-    // Запрос разрешения на гироскоп для iOS 13+ при нажатии на карточку
     let motionRequested = false;
     function requestMotionPermission() {
       hapticImpact('light');
@@ -1047,6 +1127,27 @@
       motionRequested = true;
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
+    }
+
+    let cardAddrTimer = null;
+    function copyCardAddress(fullAddr) {
+      const input = document.createElement('input');
+      input.value = fullAddr;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+
+      hapticNotify('success');
+
+      const label = document.getElementById('gram-card-addr-text');
+      if (label) {
+        label.textContent = 'Copied ✓';
+        clearTimeout(cardAddrTimer);
+        cardAddrTimer = setTimeout(() => {
+          label.textContent = 'UQAKae···IWrz1W';
+        }, 1400);
       }
     }
 
@@ -1161,7 +1262,7 @@
             <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
           </div>
           <div class="flex flex-col items-center py-3">
-            <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press p-4 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm mb-3 cursor-pointer">
+            <div onclick="copyAddress('UQAKae9X8m2Lp4nQ7vR1sT5wY8zB3cF6hJ0kL9mN2pQ4IWrz1W')" class="ios-press p-4 rounded-2xl border border-[#E5E7EB] bg-white shadow-sm mb-3 cursor-pointer">
               <svg width="150" height="150" viewBox="0 0 100 100" fill="#0F172A">
                 <rect x="10" y="10" width="25" height="25" rx="4" fill="none" stroke="#0F172A" stroke-width="6"/>
                 <rect x="17" y="17" width="11" height="11" rx="2"/>
@@ -1177,14 +1278,14 @@
                 <rect x="64" y="78" width="6" height="12"/><rect x="78" y="74" width="12" height="14"/>
               </svg>
             </div>
-            <div class="text-[12px] text-[#6B7280] mb-1">Ваш адрес кошелька (CL4D)</div>
-            <div onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press text-[13px] font-mono font-semibold bg-[#F3F4F6] px-3.5 py-2 rounded-xl text-[#0F172A] mb-4 cursor-pointer flex items-center gap-2">
-              <span>0x94A8...3F19C2B</span>
+            <div class="text-[12px] text-[#6B7280] mb-1">Ваш адрес кошелька (TON / GRAM)</div>
+            <div onclick="copyAddress('UQAKae9X8m2Lp4nQ7vR1sT5wY8zB3cF6hJ0kL9mN2pQ4IWrz1W')" class="ios-press text-[13px] font-mono font-semibold bg-[#F3F4F6] px-3.5 py-2 rounded-xl text-[#0F172A] mb-4 cursor-pointer flex items-center gap-2">
+              <span>UQAKae···IWrz1W</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
               </svg>
             </div>
-            <button id="copy-address-btn" onclick="copyAddress('0x94A874D2E810C99B3F19C2B')" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px] transition-colors">
+            <button id="copy-address-btn" onclick="copyAddress('UQAKae9X8m2Lp4nQ7vR1sT5wY8zB3cF6hJ0kL9mN2pQ4IWrz1W')" class="ios-press w-full py-3.5 rounded-full bg-[#3325F5] text-white font-semibold text-[15px] transition-colors">
               Скопировать адрес
             </button>
           </div>
@@ -1271,7 +1372,7 @@
                 <div class="w-9 h-9 rounded-full bg-[#0188ff] text-white font-bold flex items-center justify-center text-xs">💎</div>
                 <div><div class="font-semibold text-[14px]">GRAM</div><div class="text-[12px] text-[#6B7280]">TON Network</div></div>
               </div>
-              <span class="font-semibold text-[14px]">$0,08</span>
+              <span class="font-semibold text-[14px]">1.64 GRAM</span>
             </div>
             <div onclick="hapticSelection(); closeModal(); openTokenDetail('bnb')" class="search-item flex items-center justify-between p-2.5 rounded-xl hover:bg-[#F3F4F6] cursor-pointer" data-name="bnb smart chain">
               <div class="flex items-center gap-3">
