@@ -910,10 +910,11 @@
     </div>
   </div>
 
-  <script>
+<script>
+    const tg = window.Telegram?.WebApp;
+
     (function initTelegram() {
       try {
-        const tg = window.Telegram?.WebApp;
         if (tg) {
           tg.ready();
           tg.expand();
@@ -924,15 +925,15 @@
     })();
 
     function hapticImpact(style = 'light') {
-      try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(style); } catch (e) {}
+      try { tg?.HapticFeedback?.impactOccurred(style); } catch (e) {}
     }
 
     function hapticNotify(type = 'success') {
-      try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred(type); } catch (e) {}
+      try { tg?.HapticFeedback?.notificationOccurred(type); } catch (e) {}
     }
 
     function hapticSelection() {
-      try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch (e) {}
+      try { tg?.HapticFeedback?.selectionChanged(); } catch (e) {}
     }
 
     function dismissPromo() {
@@ -941,6 +942,120 @@
       banner.style.opacity = '0';
       banner.style.transform = 'scale(0.96)';
       setTimeout(() => { banner.style.display = 'none'; }, 220);
+    }
+
+    /* ============================================================
+       УПРАВЛЕНИЕ 3D-НАКЛОНОМ КАРТОЧКИ (TELEGRAM NATIVE + FALLBACK)
+       ============================================================ */
+    const card3DController = (function () {
+      const card = document.getElementById('gram-card-3d');
+      let baseBeta = null;
+      let baseGamma = null;
+      let isActive = false;
+
+      function applyTilt(rotateX, rotateY, glareX, glareY) {
+        if (!card) return;
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+      }
+
+      function resetTilt() {
+        baseBeta = null;
+        baseGamma = null;
+        applyTilt(0, 0, 50, 35);
+      }
+
+      // Обработка углов (в градусах)
+      function processAngles(betaDeg, gammaDeg) {
+        if (!isActive) return;
+        if (baseBeta === null || baseGamma === null) {
+          baseBeta = betaDeg;
+          baseGamma = gammaDeg;
+        }
+
+        const deltaGamma = Math.max(-25, Math.min(25, gammaDeg - baseGamma));
+        const deltaBeta = Math.max(-25, Math.min(25, betaDeg - baseBeta));
+
+        const rotateY = (deltaGamma / 25) * 9;
+        const rotateX = -(deltaBeta / 25) * 8;
+        const glareX = 50 + (deltaGamma / 25) * 42;
+        const glareY = 40 + (deltaBeta / 25) * 38;
+
+        applyTilt(rotateX, rotateY, glareX, glareY);
+      }
+
+      // 1. Нативный датчик Telegram Mini App (работает без кликов на iOS и Android)
+      function handleTgOrientation() {
+        const ori = tg?.DeviceOrientation;
+        if (!ori || ori.beta === null || ori.gamma === null) return;
+        // Telegram отдает значения в радианах -> переводим в градусы
+        const betaDeg = ori.beta * (180 / Math.PI);
+        const gammaDeg = ori.gamma * (180 / Math.PI);
+        processAngles(betaDeg, gammaDeg);
+      }
+
+      // 2. Запасной стандартный Web API (для браузера и старых версий Telegram)
+      function handleWebOrientation(event) {
+        if (event.beta === null || event.gamma === null) return;
+        processAngles(event.beta, event.gamma);
+      }
+
+      // 3. Реакция на мышь/палец (оставляем для десктопа)
+      if (card) {
+        function handlePointer(clientX, clientY) {
+          const rect = card.getBoundingClientRect();
+          const x = (clientX - rect.left) / rect.width;
+          const y = (clientY - rect.top) / rect.height;
+          applyTilt((0.5 - y) * 12, (x - 0.5) * 14, x * 100, y * 100);
+        }
+        card.addEventListener('mousemove', (e) => handlePointer(e.clientX, e.clientY));
+        card.addEventListener('mouseleave', resetTilt);
+      }
+
+      return {
+        start() {
+          isActive = true;
+          resetTilt();
+
+          // Запуск нативного датчика Telegram
+          try {
+            if (tg?.DeviceOrientation) {
+              tg.onEvent('deviceOrientationChanged', handleTgOrientation);
+              tg.DeviceOrientation.start({ refresh_rate: 60, need_absolute: false });
+            }
+          } catch (e) {}
+
+          // Запуск стандартного датчика
+          window.addEventListener('deviceorientation', handleWebOrientation);
+        },
+        stop() {
+          isActive = false;
+          resetTilt();
+
+          try {
+            if (tg?.DeviceOrientation) {
+              tg.offEvent('deviceOrientationChanged', handleTgOrientation);
+              tg.DeviceOrientation.stop();
+            }
+          } catch (e) {}
+
+          window.removeEventListener('deviceorientation', handleWebOrientation);
+        },
+        recalibrate() {
+          baseBeta = null;
+          baseGamma = null;
+        }
+      };
+    })();
+
+    // При тапе по самой карточке — перекалибровка нулевого угла под текущее положение руки
+    function requestMotionPermission() {
+      hapticImpact('light');
+      card3DController.recalibrate();
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
     }
 
     let currentTab = 0;
@@ -968,86 +1083,20 @@
         else el.classList.add('hidden');
       });
 
+      // Запускаем гироскоп только когда открыта 3-я вкладка
+      if (index === 2) {
+        card3DController.start();
+      } else {
+        card3DController.stop();
+      }
+
       try {
-        const tg = window.Telegram?.WebApp;
         if (tg?.setHeaderColor) {
           tg.setHeaderColor(index === 2 ? '#F2F3F7' : '#FFFFFF');
         }
       } catch (e) {}
 
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /* ============================================================
-       3D-НАКЛОН КАРТОЧКИ И БЛИК ОТ ГИРОСКОПА / ПАЛЬЦА / МЫШИ
-       ============================================================ */
-    (function initCard3D() {
-      const card = document.getElementById('gram-card-3d');
-      if (!card) return;
-
-      function applyTilt(rotateX, rotateY, glareX, glareY) {
-        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
-        card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
-        card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
-      }
-
-      function resetTilt() {
-        card.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        card.style.setProperty('--glare-x', '50%');
-        card.style.setProperty('--glare-y', '35%');
-      }
-
-      // Интерактив от пальца / курсора
-      function handlePointerMove(clientX, clientY) {
-        const rect = card.getBoundingClientRect();
-        const x = (clientX - rect.left) / rect.width;   // 0..1
-        const y = (clientY - rect.top) / rect.height;   // 0..1
-        const rotateY = (x - 0.5) * 14;                 // -7..+7 deg
-        const rotateX = (0.5 - y) * 12;                 // -6..+6 deg
-        applyTilt(rotateX, rotateY, x * 100, y * 100);
-      }
-
-      card.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
-      card.addEventListener('mouseleave', resetTilt);
-
-      card.addEventListener('touchmove', (e) => {
-        if (e.touches[0]) {
-          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
-      card.addEventListener('touchend', resetTilt);
-
-      // Интерактив от гироскопа телефона
-      let baseBeta = null;
-      let baseGamma = null;
-
-      window.addEventListener('deviceorientation', (event) => {
-        if (event.beta === null || event.gamma === null) return;
-        if (baseBeta === null) {
-          baseBeta = event.beta;
-          baseGamma = event.gamma;
-        }
-        const deltaGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
-        const deltaBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
-
-        const rotateY = (deltaGamma / 25) * 8;
-        const rotateX = -(deltaBeta / 25) * 7;
-        const glareX = 50 + (deltaGamma / 25) * 40;
-        const glareY = 40 + (deltaBeta / 25) * 35;
-
-        applyTilt(rotateX, rotateY, glareX, glareY);
-      });
-    })();
-
-    // Запрос разрешения на гироскоп для iOS 13+ при нажатии на карточку
-    let motionRequested = false;
-    function requestMotionPermission() {
-      hapticImpact('light');
-      if (motionRequested) return;
-      motionRequested = true;
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().catch(() => {});
-      }
     }
 
     let copyBtnTimer = null;
