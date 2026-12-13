@@ -200,7 +200,7 @@
     }
 
     /* ============================================================
-       3D-КАРТОЧКА GRAM (КАК НА СКРИНШОТЕ, ПЛАВНЫЕ 60/120 FPS)
+       3D-КАРТОЧКА GRAM: КРУГОВОЕ БРАШИРОВАНИЕ (RADIAL BRUSHED METAL)
        ============================================================ */
     .gram-card-perspective {
       perspective: 1000px;
@@ -212,7 +212,6 @@
       position: relative;
       height: 204px;
       border-radius: 24px;
-      /* Свет и градиент строго по референсу: светлый бирюзово-голубой верхний левый угол -> глубокий синий низ и право */
       background:
         radial-gradient(125% 115% at 8% 6%, #7BE0FF 0%, rgba(86, 198, 255, 0.85) 28%, rgba(25, 146, 255, 0.2) 62%, transparent 80%),
         linear-gradient(142deg, #4BC6FF 0%, #1994FF 44%, #0C79F2 76%, #1886FF 100%);
@@ -223,7 +222,6 @@
         inset 0 -1.5px 2px rgba(255, 255, 255, 0.28),
         inset 1.5px 0 1.5px rgba(255, 255, 255, 0.35),
         inset -1.5px 0 1.5px rgba(255, 255, 255, 0.22);
-      /* Важно: без CSS transition на transform, чтобы rAF работал на нативных 60/120 Гц без рывков */
       transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg);
       transform-style: preserve-3d;
       backface-visibility: hidden;
@@ -233,37 +231,87 @@
       contain: layout paint;
     }
 
-    /* Диагональный стеклянный световой срез как на референсе */
-    .gram-card-glass-sheen {
+    /* 1. Тончайшие концентрические микробороздки кругового браширования (жёстко закреплены на карточке) */
+    .gram-brushed-grooves {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(
-        118deg,
-        rgba(255, 255, 255, 0.24) 0%,
-        rgba(255, 255, 255, 0.10) 41.5%,
-        rgba(255, 255, 255, 0.0) 42%,
-        rgba(255, 255, 255, 0.0) 100%
-      );
+      background:
+        repeating-radial-gradient(
+          circle at 50% 50%,
+          rgba(255, 255, 255, 0.085) 0px,
+          rgba(255, 255, 255, 0.085) 0.8px,
+          rgba(6, 52, 118, 0.045) 0.8px,
+          rgba(6, 52, 118, 0.045) 1.6px,
+          transparent 1.6px,
+          transparent 3px
+        );
+      mix-blend-mode: overlay;
+      opacity: 0.95;
     }
 
-    /* Динамический световой блик, управляемый GPU */
+    /* 2. Анизотропные конические световые лопасти (эффект точёного/брашированного металла от центра) */
+    .gram-brushed-sheen {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 520px;
+      height: 520px;
+      margin-left: -260px;
+      margin-top: -260px;
+      pointer-events: none;
+      background:
+        conic-gradient(
+          from 35deg at 50% 50%,
+          rgba(255, 255, 255, 0.26) 0deg,
+          rgba(255, 255, 255, 0.02) 48deg,
+          rgba(10, 62, 140, 0.14) 95deg,
+          rgba(255, 255, 255, 0.03) 142deg,
+          rgba(255, 255, 255, 0.28) 182deg,
+          rgba(255, 255, 255, 0.02) 230deg,
+          rgba(10, 62, 140, 0.14) 275deg,
+          rgba(255, 255, 255, 0.03) 322deg,
+          rgba(255, 255, 255, 0.26) 360deg
+        );
+      mix-blend-mode: soft-light;
+      will-change: transform;
+      transform: rotate(0deg);
+    }
+
+    /* 3. Мягкий световой блик при наклоне */
     .gram-card-glare {
       position: absolute;
-      inset: -20%;
+      inset: -25%;
       pointer-events: none;
       background: radial-gradient(
         circle at center,
-        rgba(255, 255, 255, 0.42) 0%,
-        rgba(255, 255, 255, 0.14) 32%,
-        rgba(255, 255, 255, 0) 65%
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(173, 232, 255, 0.12) 34%,
+        rgba(255, 255, 255, 0) 68%
       );
-      mix-blend-mode: soft-light;
+      mix-blend-mode: overlay;
       will-change: transform;
       transform: translate3d(0px, 0px, 0px);
     }
 
-    /* Капсула +1.47% · 0.024 GRAM > */
+    /* Ровные звёзды, закреплённые на карточке: медленно появляются и исчезают */
+    .gram-star {
+      position: absolute;
+      pointer-events: none;
+      color: rgba(255, 255, 255, 0.88);
+      opacity: 0;
+      will-change: opacity;
+      animation: starEvenFade var(--star-dur, 7.6s) ease-in-out var(--star-delay, 0s) infinite;
+    }
+
+    @keyframes starEvenFade {
+      0% { opacity: 0; }
+      24% { opacity: 0.85; }
+      52% { opacity: 0.6; }
+      76% { opacity: 0.82; }
+      100% { opacity: 0; }
+    }
+
     .gram-pill-badge {
       background: rgba(255, 255, 255, 0.16);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -660,64 +708,24 @@
     </main>
 
     <!-- ==================== ВКЛАДКА 3: MONEY / GRAM ==================== -->
-    <main id="view-earn" class="tab-view hidden flex-1 bg-[#F2F3F7] px-4 pt-3 pb-32">
-      
-      <!-- Верхняя панель навигации Money -->
-      <header class="flex items-center justify-between mb-4">
-        <button onclick="switchTab(0)" class="ios-press w-[38px] h-[38px] rounded-full bg-white flex items-center justify-center text-[#0F172A] shadow-xs" aria-label="Назад">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-        </button>
+    <main id="view-earn" class="tab-view hidden flex-1 bg-[#F2F3F7] px-4 pt-4 pb-32">
 
-        <h1 class="text-[17px] font-semibold text-[#0F172A]">Money</h1>
-
-        <div class="flex items-center bg-white rounded-full px-2.5 h-[38px] gap-2.5 shadow-xs">
-          <button onclick="openModal('scan')" class="ios-press text-[#0F172A] flex items-center justify-center" aria-label="Сканировать">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
-              <path d="M4 16v2a2 2 0 0 0 2 2h2"/>
-              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
-              <path d="M16 20h2a2 2 0 0 0 2-2v-2"/>
-              <line x1="8" y1="12" x2="16" y2="12"/>
-            </svg>
-          </button>
-          <button onclick="openModal('wallet-select')" class="ios-press text-[#0F172A] flex items-center justify-center" aria-label="Меню">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="5" cy="12" r="2"/>
-              <circle cx="12" cy="12" r="2"/>
-              <circle cx="19" cy="12" r="2"/>
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- 3D-КАРТОЧКА GRAM (ПОЛНОСТЬЮ ПЕРЕДЕЛАНА ПО СКРИНШОТУ + 60/120 FPS) -->
+      <!-- 3D-КАРТОЧКА GRAM (КРУГОВОЕ БРАШИРОВАНИЕ / РАДИАЛЬНАЯ ШЛИФОВКА) -->
       <div class="gram-card-perspective mb-4">
         <div id="gram-card-3d" onclick="requestMotionPermission()" class="gram-card-3d px-5 py-4 flex flex-col justify-between items-center text-center cursor-pointer">
           
-          <!-- Слой стеклянного среза и GPU-блика -->
-          <div class="gram-card-glass-sheen"></div>
+          <!-- Слои кругового браширования (жёстко привязаны к карточке) -->
+          <div class="gram-brushed-grooves"></div>
+          <div id="gram-brushed-sheen" class="gram-brushed-sheen"></div>
           <div id="gram-card-glare" class="gram-card-glare"></div>
 
-          <!-- 4-конечные звёздочки-искорки как на скрине -->
-          <svg class="absolute left-5 top-4 w-3.5 h-3.5 text-white/75 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
-          </svg>
-          <svg class="absolute right-8 top-1/2 -translate-y-1/2 w-3 h-3 text-white/60 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
-          </svg>
-          <svg class="absolute right-20 bottom-3.5 w-3 h-3 text-white/65 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 1L14.6 9.4L23 12L14.6 14.6L12 23L9.4 14.6L1 12L9.4 9.4L12 1Z"/>
-          </svg>
-          <div class="absolute left-12 bottom-9 w-1 h-1 rounded-full bg-white/45 pointer-events-none"></div>
-          <div class="absolute right-12 top-6 w-1 h-1 rounded-full bg-white/40 pointer-events-none"></div>
+          <!-- Ровные звёзды, закреплённые на карточке -->
+          <div id="gram-stars-layer" class="absolute inset-0 pointer-events-none z-10"></div>
 
-          <!-- Верхний отступ для идеальной центровки -->
           <div class="h-1"></div>
 
           <!-- Центральный блок: Баланс и капсула прироста -->
-          <div class="relative z-10 flex flex-col items-center">
+          <div class="relative z-20 flex flex-col items-center">
             <div class="flex items-baseline justify-center text-white leading-none">
               <span class="text-[42px] font-bold tracking-[-0.03em]">1</span>
               <span class="text-[31px] font-bold tracking-[-0.02em]">.64</span>
@@ -741,15 +749,13 @@
           <button
             id="gram-card-addr-btn"
             onclick="event.stopPropagation(); copyCardAddress('UQAKae9X8m2Lp4nQ7vR1sT5wY8zB3cF6hJ0kL9mN2pQ4IWrz1W')"
-            class="ios-press relative z-10 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white/95 tracking-[0.01em] py-0.5 px-2 rounded-lg"
+            class="ios-press relative z-20 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white/95 tracking-[0.01em] py-0.5 px-2 rounded-lg"
           >
-            <!-- Иконка кристалла TON -->
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="opacity-90">
               <path d="M4.5 6.5h15l-7.5 13-7.5-13z"/>
               <line x1="12" y1="6.5" x2="12" y2="19.5"/>
             </svg>
             <span id="gram-card-addr-text">UQAKae···IWrz1W</span>
-            <!-- Двойная стрелочка вверх/вниз -->
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="opacity-80">
               <polyline points="8 9 12 5 16 9"/>
               <polyline points="16 15 12 19 8 15"/>
@@ -1000,11 +1006,66 @@
     }
 
     /* ============================================================
-       60 / 120 FPS 3D-НАКЛОН КАРТОЧКИ (rAF + LERP + GPU LAYER)
+       РОВНЫЕ ЗВЁЗДЫ НА КАРТОЧКЕ: ПЛАВНО ПОЯВЛЯЮТСЯ И ИСЧЕЗАЮТ
+       ============================================================ */
+    (function initCardStars() {
+      const layer = document.getElementById('gram-stars-layer');
+      if (!layer) return;
+
+      const starSvg = `
+        <svg viewBox="0 0 24 24" fill="currentColor" width="100%" height="100%">
+          <path d="M12 1L14.3 9.7L23 12L14.3 14.3L12 23L9.7 14.3L1 12L9.7 9.7L12 1Z"/>
+        </svg>
+      `;
+
+      const spots = [
+        { left: '8%',  top: '15%', size: 11 },
+        { left: '22%', top: '12%', size: 9 },
+        { left: '82%', top: '15%', size: 10 },
+        { left: '89%', top: '48%', size: 11 },
+        { left: '78%', top: '76%', size: 10 },
+        { left: '16%', top: '76%', size: 9 },
+        { left: '65%', top: '18%', size: 9 },
+        { left: '10%', top: '46%', size: 10 }
+      ];
+
+      const starCount = 5;
+
+      for (let i = 0; i < starCount; i++) {
+        const el = document.createElement('div');
+        el.className = 'gram-star';
+        el.innerHTML = starSvg;
+
+        const durationMs = 7400 + i * 1150;
+        el.style.setProperty('--star-dur', `${durationMs}ms`);
+        el.style.setProperty('--star-delay', `${-(i * 1500)}ms`);
+
+        let cursor = i * 2;
+        function applySpot() {
+          const spot = spots[cursor % spots.length];
+          el.style.left = spot.left;
+          el.style.top = spot.top;
+          el.style.width = `${spot.size}px`;
+          el.style.height = `${spot.size}px`;
+        }
+
+        applySpot();
+        layer.appendChild(el);
+
+        setInterval(() => {
+          cursor += 1 + Math.floor(Math.random() * 2);
+          applySpot();
+        }, durationMs);
+      }
+    })();
+
+    /* ============================================================
+       60 / 120 FPS 3D-НАКЛОН + ПЕРЕЛИВ КРУГОВОГО БРАШИРОВАНИЯ
        ============================================================ */
     (function initCard3D() {
       const card = document.getElementById('gram-card-3d');
       const glare = document.getElementById('gram-card-glare');
+      const sheen = document.getElementById('gram-brushed-sheen');
       if (!card) return;
 
       let targetRX = 0;
@@ -1017,26 +1078,34 @@
       let currentGX = 0;
       let currentGY = 0;
 
+      let targetSheenAngle = 0;
+      let currentSheenAngle = 0;
+
       let rafId = null;
 
       function updateLoop() {
-        // Плавная пружинная интерполяция (lerp)
         currentRX += (targetRX - currentRX) * 0.16;
         currentRY += (targetRY - currentRY) * 0.16;
         currentGX += (targetGX - currentGX) * 0.16;
         currentGY += (targetGY - currentGY) * 0.16;
+        currentSheenAngle += (targetSheenAngle - currentSheenAngle) * 0.14;
 
         card.style.transform = `translate3d(0, 0, 0) rotateX(${currentRX.toFixed(3)}deg) rotateY(${currentRY.toFixed(3)}deg)`;
+
+        if (sheen) {
+          sheen.style.transform = `rotate(${currentSheenAngle.toFixed(2)}deg)`;
+        }
+
         if (glare) {
           glare.style.transform = `translate3d(${currentGX.toFixed(2)}px, ${currentGY.toFixed(2)}px, 0)`;
         }
 
-        // Останавливаем цикл, когда карточка вернулась в покой (экономия батареи)
         if (
           Math.abs(targetRX - currentRX) > 0.01 ||
           Math.abs(targetRY - currentRY) > 0.01 ||
           Math.abs(targetGX - currentGX) > 0.05 ||
-          Math.abs(targetGY - currentGY) > 0.05
+          Math.abs(targetGY - currentGY) > 0.05 ||
+          Math.abs(targetSheenAngle - currentSheenAngle) > 0.05
         ) {
           rafId = requestAnimationFrame(updateLoop);
         } else {
@@ -1050,16 +1119,17 @@
         }
       }
 
-      function setTargetTilt(rx, ry, gx, gy) {
+      function setTargetState(rx, ry, gx, gy, sheenAngle) {
         targetRX = rx;
         targetRY = ry;
         targetGX = gx;
         targetGY = gy;
+        targetSheenAngle = sheenAngle;
         scheduleRender();
       }
 
       function resetTilt() {
-        setTargetTilt(0, 0, 0, 0);
+        setTargetState(0, 0, 0, 0, 0);
       }
 
       let cachedRect = null;
@@ -1072,12 +1142,17 @@
         const x = Math.max(0, Math.min(1, (clientX - cachedRect.left) / cachedRect.width));
         const y = Math.max(0, Math.min(1, (clientY - cachedRect.top) / cachedRect.height));
 
-        const ry = (x - 0.5) * 16;   // -8..+8 deg
-        const rx = (0.5 - y) * 14;   // -7..+7 deg
-        const gx = (x - 0.5) * 70;   // смещение блика в px
-        const gy = (y - 0.5) * 45;
+        const nx = x - 0.5;
+        const ny = y - 0.5;
 
-        setTargetTilt(rx, ry, gx, gy);
+        const ry = nx * 16;
+        const rx = -ny * 14;
+        const gx = nx * 84;
+        const gy = ny * 52;
+        // Поворот световых конусов кругового браширования при изменении угла падения света
+        const sheenAngle = nx * 42 - ny * 26;
+
+        setTargetState(rx, ry, gx, gy, sheenAngle);
       }
 
       card.addEventListener('mouseenter', updateRect);
@@ -1098,7 +1173,6 @@
         resetTilt();
       }, { passive: true });
 
-      // Гироскоп телефона
       let baseBeta = null;
       let baseGamma = null;
 
@@ -1111,12 +1185,16 @@
         const deltaGamma = Math.max(-25, Math.min(25, event.gamma - baseGamma));
         const deltaBeta = Math.max(-25, Math.min(25, event.beta - baseBeta));
 
-        const ry = (deltaGamma / 25) * 9;
-        const rx = -(deltaBeta / 25) * 8;
-        const gx = (deltaGamma / 25) * 45;
-        const gy = (deltaBeta / 25) * 30;
+        const normX = deltaGamma / 25;
+        const normY = deltaBeta / 25;
 
-        setTargetTilt(rx, ry, gx, gy);
+        const ry = normX * 9;
+        const rx = -normY * 8;
+        const gx = normX * 52;
+        const gy = normY * 34;
+        const sheenAngle = normX * 36 - normY * 22;
+
+        setTargetState(rx, ry, gx, gy, sheenAngle);
       }, { passive: true });
     })();
 
