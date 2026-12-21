@@ -10,7 +10,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--tg-theme-bg-color, #15141b); color: var(--tg-theme-text-color, #f5f3fa); }
     main { max-width: 520px; margin: 0 auto; }
-    .card { border: 1px solid #ffffff20; border-radius: 20px; padding: 20px; background: var(--tg-theme-secondary-bg-color, #24212e); }
+    .card { border: 1px solid #ffffff20; border-radius: 20px; padding: 20px; background: var(--tg-theme-secondary-bg-color, #24212e); transition: background-color .25s ease, border-color .25s ease; }
+    .card.expanded { background: #34306b; border-color: #9b8cff; }
     h1 { margin: 0 0 10px; font-size: 22px; }
     p { line-height: 1.5; color: var(--tg-theme-hint-color, #bdb8ca); }
     .status { margin: 18px 0; padding: 14px; border-radius: 12px; background: #00000025; color: var(--tg-theme-text-color, #fff); }
@@ -21,7 +22,7 @@
 <body>
   <main>
     <section class="card">
-      <h1>Компактный режим</h1>
+      <h1 id="title">Компактный режим</h1>
       <p>Это тестовая страница для Telegram Mini App. Она не вызывает <code>expand()</code>, поэтому сама не разворачивает окно.</p>
       <div class="status" id="status">Проверяю состояние Telegram…</div>
       <button id="refresh">Обновить статус</button>
@@ -37,7 +38,12 @@
         status.textContent = 'Открыто вне Telegram. Для проверки compact mode запустите страницу как Mini App.';
         return;
       }
-      status.textContent = `Telegram WebApp доступен · ${tg.isExpanded ? 'развёрнуто' : 'компактно / можно развернуть'} · высота области: ${Math.round(tg.viewportHeight)} px`;
+      const expanded = tg.isExpanded;
+      document.querySelector(".card").classList.toggle("expanded", expanded);
+      document.getElementById("title").textContent = expanded ? "Окно развёрнуто" : "Компактный режим";
+      status.textContent = expanded
+        ? `Окно развёрнуто пользователем · высота: ${Math.round(tg.viewportHeight)} px
+        : `Компактный режим · высота: ${Math.round(tg.viewportHeight)} px`;
     }
     if (tg) {
       tg.ready();
@@ -48,3 +54,5 @@
   </script>
 </body>
 </html>
+
+
