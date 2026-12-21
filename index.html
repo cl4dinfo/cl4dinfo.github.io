@@ -3,56 +3,112 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Telegram Mini App — compact demo</title>
+  <title>Итоги дня — карточка</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    :root { font-family: "YS Text", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); background: var(--tg-theme-bg-color, #15141b); color: var(--tg-theme-text-color, #f5f3fa); }
-    main { max-width: 520px; margin: 0 auto; }
-    .card { border: 1px solid #ffffff20; border-radius: 20px; padding: 20px; background: var(--tg-theme-secondary-bg-color, #24212e); transition: background-color .25s ease, border-color .25s ease; }
-    .card.expanded { background: #34306b; border-color: #9b8cff; }
-    h1 { margin: 0 0 10px; font-size: 22px; }
-    p { line-height: 1.5; color: var(--tg-theme-hint-color, #bdb8ca); }
-    .status { margin: 18px 0; padding: 14px; border-radius: 12px; background: #00000025; color: var(--tg-theme-text-color, #fff); }
-    button { width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--tg-theme-button-color, #5b50dc); color: var(--tg-theme-button-text-color, #fff); font-size: 16px; font-weight: 600; }
-    code { color: #c7bdff; overflow-wrap: anywhere; }
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0; overflow: hidden;
+      background: #fff;
+    }
+    html { background: #fff; }
+
+    /* Всё измеряется в cqw — 1cqw = 1% ширины карточки (эталон: 731px) */
+    .wrap { width: min(100vw, calc(var(--tg-viewport-height, 100dvh) * .87)); container-type: inline-size; }
+
+    .card {
+      position: relative; overflow: hidden;
+      width: 100%; aspect-ratio: 731 / 840;
+      background: #fff;
+      display: flex; flex-direction: column; align-items: center;
+      padding-top: 20.5cqw;
+      color: #000;
+    }
+
+    /* Конфетти */
+    .c { position: absolute; background: #7b5cf5; border-radius: .3cqw; }
+    .c1 { left: 61.2%; top: 7.6%;  width: 3.8cqw; height: 1.6cqw; transform: rotate(-42deg); }
+    .c2 { left: 16.6%; top: 25.3%; width: 1.9cqw; height: 4.6cqw; transform: rotate(-18deg); }
+    .c3 { left: 83%;   top: 17.6%; width: 1.5cqw; height: 4cqw;   transform: rotate(-24deg); background: #c9bdfa; }
+    .c4 { left: 71.6%; top: 32.4%; width: 1.6cqw; height: 4.8cqw; }
+    .c5 { left: 35.4%; top: 41.6%; width: 4.4cqw; height: 1.7cqw; transform: rotate(38deg); }
+    .blob { position: absolute; border-radius: 50%; filter: blur(1.6cqw); }
+    .b1 { left: 38%;   top: 20.5%; width: 4.4cqw; height: 5.4cqw; background: #7b5cf5; opacity: .75; transform: rotate(35deg); }
+    .b2 { left: 41.5%; top: 12.4%; width: 5.4cqw; height: 6.4cqw; background: #cfc6fb; opacity: .55; filter: blur(2.2cqw); }
+
+    /* Большая дата */
+    .big {
+      position: relative; z-index: 1;
+      font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 900; font-size: 19.6cqw; line-height: .8;
+      letter-spacing: -.9cqw; text-align: center;
+      transform: skewX(-7deg) scaleX(.86);
+      color: #0a0a0a;
+    }
+    .big span { display: block; }
+    .big span + span { margin-top: -.6cqw; }
+    .spark { position: absolute; z-index: 2; width: 2.8cqw; height: 2.8cqw; }
+    .sp1 { left: 48.6%; top: 36.6%; }
+    .sp2 { left: 41.2%; top: 49.4%; }
+
+    .date { margin-top: 5.2cqw; font-size: 2.55cqw; color: #8b8b92; letter-spacing: -.02cqw; }
+
+    h2 {
+      margin: 2.4cqw 0 0; width: 70cqw;
+      font-size: 4.5cqw; line-height: 5.7cqw; font-weight: 700;
+      text-align: center; letter-spacing: -.1cqw; color: #1a1a1f;
+    }
+
+    /* Плашка со статистикой */
+    .stats {
+      margin-top: 6.2cqw;
+      width: 70.5cqw; height: 21.6cqw;
+      border-radius: 7.6cqw; background: #fff;
+      box-shadow: 0 .6cqw 3.4cqw rgba(30, 34, 60, .10), 0 0 .5cqw rgba(30, 34, 60, .05);
+      display: grid; grid-template-columns: 1.08fr 1fr 1fr; align-items: center;
+    }
+    .stat { position: relative; text-align: center; }
+    .stat + .stat::before {
+      content: ""; position: absolute; left: 0; top: 4.2cqw;
+      width: .14cqw; height: 8.4cqw; background: #e3e3e8;
+    }
+    .num { font-size: 7.2cqw; line-height: 1; font-weight: 600; letter-spacing: -.35cqw; color: #121216; }
+    .num small { font-size: 2.6cqw; letter-spacing: 0; font-weight: 600; margin-left: .3cqw; vertical-align: baseline; }
+    .lbl { margin-top: 2.4cqw; font-size: 1.95cqw; line-height: 2.5cqw; color: #8b8b92; }
   </style>
 </head>
 <body>
-  <main>
+  <div class="wrap">
     <section class="card">
-      <h1 id="title">Компактный режим</h1>
-      <p>Это тестовая страница для Telegram Mini App. Она не вызывает <code>expand()</code>, поэтому сама не разворачивает окно.</p>
-      <div class="status" id="status">Проверяю состояние Telegram…</div>
-      <button id="refresh">Обновить статус</button>
-      <p>Для открытия примерно на половину экрана используйте ссылку запуска с <code>?startapp&amp;mode=compact</code> (или настройте compact mode в BotFather, если доступно для выбранного способа запуска).</p>
-      <p>Пользователь всё равно сможет потянуть окно вверх. HTML/CSS не могут установить для системной панели Telegram запрет на разворачивание.</p>
+      <i class="blob b2"></i><i class="blob b1"></i>
+      <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i><i class="c c5"></i>
+
+      <div class="big"><span>26</span><span>08</span></div>
+      <svg class="spark sp1" viewBox="0 0 24 24"><path d="M12 0c.8 6.6 5.4 11.2 12 12-6.6.8-11.2 5.4-12 12-.8-6.6-5.4-11.2-12-12C6.6 11.2 11.2 6.6 12 0z" fill="#fff"/></svg>
+      <svg class="spark sp2" viewBox="0 0 24 24"><path d="M12 0c.8 6.6 5.4 11.2 12 12-6.6.8-11.2 5.4-12 12-.8-6.6-5.4-11.2-12-12C6.6 11.2 11.2 6.6 12 0z" fill="#fff"/></svg>
+
+      <div class="date">Среда, 26 августа 2026</div>
+      <h2>Ваш день превратился в настоящий спринт по выставке технологий!</h2>
+
+      <div class="stats">
+        <div class="stat"><div class="num">12,5<small>ч.</small></div><div class="lbl">Записали<br>за день</div></div>
+        <div class="stat"><div class="num">27</div><div class="lbl">Разговоров<br>за день</div></div>
+        <div class="stat"><div class="num">6</div><div class="lbl">Дней подряд<br>с Нотой</div></div>
+      </div>
     </section>
-  </main>
+  </div>
+
   <script>
     const tg = window.Telegram?.WebApp;
-    const status = document.getElementById('status');
-    function update() {
-      if (!tg) {
-        status.textContent = 'Открыто вне Telegram. Для проверки compact mode запустите страницу как Mini App.';
-        return;
-      }
-      const expanded = tg.isExpanded;
-      document.querySelector(".card").classList.toggle("expanded", expanded);
-      document.getElementById("title").textContent = expanded ? "Окно развёрнуто" : "Компактный режим";
-      status.textContent = expanded
-        ? `Окно развёрнуто пользователем · высота: ${Math.round(tg.viewportHeight)} px
-        : `Компактный режим · высота: ${Math.round(tg.viewportHeight)} px`;
-    }
     if (tg) {
-      tg.ready();
-      tg.onEvent('viewportChanged', update);
+      tg.ready(); // expand() не вызывается — окно остаётся компактным
+      try { tg.setBackgroundColor('#ffffff'); } catch (e) {}
+      try { tg.setHeaderColor('#ffffff'); } catch (e) {}
+      try { tg.setBottomBarColor('#ffffff'); } catch (e) {}
     }
-    document.getElementById('refresh').addEventListener('click', update);
-    update();
   </script>
 </body>
 </html>
-
-
