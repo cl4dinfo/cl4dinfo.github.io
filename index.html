@@ -69,24 +69,36 @@
       transform: scale(0.95);
     }
 
-    /* Карточка-обложка в стиле референса Antici */
-    .antici-hero-card {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 36px;
-      overflow: hidden;
+    /* Рамка-подложка чуть тоньше и с более сильным скруглением */
+    .antici-frame-wrap {
       position: relative;
-      background: linear-gradient(160deg, #4B88E5 0%, #7BB4F7 52%, #DCEBFC 100%);
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.08);
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 22px;
+      cursor: pointer;
     }
 
-    .antici-hero-card::after {
-      content: "";
+    .antici-frame-backdrop {
       position: absolute;
       inset: 0;
-      border-radius: 36px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-      pointer-events: none;
+      border-radius: 52px;
+      background: #F4F6FA;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+      box-shadow:
+        0 14px 28px rgba(15, 23, 42, 0.08),
+        0 3px 8px rgba(15, 23, 42, 0.04);
+      z-index: 0;
+    }
+
+    .antici-hero-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 46px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #4B88E5 0%, #7BB4F7 52%, #DCEBFC 100%);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
     }
 
     .tabular-nums-strict {
@@ -290,76 +302,53 @@
   <div class="app app-shell">
 
     <!-- ==================== ВКЛАДКА 1: ГЛАВНАЯ (В СТИЛЕ ANTICI) ==================== -->
-    <main id="view-home" class="tab-view flex-1 px-5 pt-4 pb-32">
+    <main id="view-home" class="tab-view flex-1 px-5 pt-5 pb-32">
 
-      <!-- Верхняя панель: назад + действия справа -->
-      <header class="flex items-center justify-between mb-4">
-        <button onclick="openModal('events')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="Список событий">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="15 18 9 12 15 6"/>
+      <!-- Рамка-подложка под фото + квадратная карточка-обложка -->
+      <section class="antici-frame-wrap ios-press" onclick="openModal('edit-event')">
+        <div class="antici-frame-backdrop" aria-hidden="true"></div>
+        <div class="antici-hero-card">
+          <svg class="w-full h-full object-cover block" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skyGrad" x1="0%" y1="0%" x2="18%" y2="100%">
+                <stop offset="0%" stop-color="#4B88E5"/>
+                <stop offset="52%" stop-color="#7BB4F7"/>
+                <stop offset="100%" stop-color="#DCEBFC"/>
+              </linearGradient>
+              <radialGradient id="cloudSoft1" cx="50%" cy="45%" r="55%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+                <stop offset="70%" stop-color="#F6FAFF" stop-opacity="0.88"/>
+                <stop offset="100%" stop-color="#E6F1FC" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="cloudSoft2" cx="45%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                <stop offset="75%" stop-color="#F2F8FF" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#E6F1FC" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="400" height="400" fill="url(#skyGrad)"/>
+            <!-- Левое верхнее облако -->
+            <g fill="url(#cloudSoft1)">
+              <circle cx="92" cy="108" r="56"/>
+              <circle cx="136" cy="128" r="46"/>
+              <circle cx="52" cy="144" r="40"/>
+              <circle cx="102" cy="158" r="48"/>
+            </g>
+            <!-- Правое облако -->
+            <g fill="url(#cloudSoft2)">
+              <circle cx="332" cy="122" r="54"/>
+              <circle cx="294" cy="152" r="46"/>
+              <circle cx="358" cy="172" r="48"/>
+              <circle cx="318" cy="192" r="40"/>
+            </g>
+            <!-- Нижнее левое облако -->
+            <g fill="url(#cloudSoft2)">
+              <circle cx="116" cy="316" r="58"/>
+              <circle cx="164" cy="336" r="44"/>
+              <circle cx="74" cy="348" r="42"/>
+            </g>
           </svg>
-        </button>
-
-        <div class="flex items-center gap-2.5">
-          <button onclick="openModal('share')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="Поделиться">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12"/>
-              <path d="m17 8-5-5-5 5"/>
-              <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
-            </svg>
-          </button>
-          <button onclick="openModal('edit-event')" class="ios-press w-[42px] h-[42px] rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#111827]" aria-label="Дополнительные действия">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="5" cy="12" r="1.8"/>
-              <circle cx="12" cy="12" r="1.8"/>
-              <circle cx="19" cy="12" r="1.8"/>
-            </svg>
-          </button>
         </div>
-      </header>
-
-      <!-- Квадратная карточка-обложка (небо с облаками) -->
-      <section class="antici-hero-card mb-6 cursor-pointer ios-press" onclick="openModal('edit-event')">
-        <svg class="w-full h-full object-cover" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="skyGrad" x1="0%" y1="0%" x2="18%" y2="100%">
-              <stop offset="0%" stop-color="#3E7FE0"/>
-              <stop offset="48%" stop-color="#6DA8F2"/>
-              <stop offset="100%" stop-color="#CBE3FC"/>
-            </linearGradient>
-            <radialGradient id="cloudSoft1" cx="50%" cy="45%" r="55%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
-              <stop offset="70%" stop-color="#F6FAFF" stop-opacity="0.88"/>
-              <stop offset="100%" stop-color="#E6F1FC" stop-opacity="0"/>
-            </radialGradient>
-            <radialGradient id="cloudSoft2" cx="45%" cy="50%" r="55%">
-              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-              <stop offset="75%" stop-color="#F2F8FF" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#E6F1FC" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <rect width="400" height="400" fill="url(#skyGrad)"/>
-          <!-- Левое верхнее облако -->
-          <g fill="url(#cloudSoft1)">
-            <circle cx="92" cy="108" r="56"/>
-            <circle cx="136" cy="128" r="46"/>
-            <circle cx="52" cy="144" r="40"/>
-            <circle cx="102" cy="158" r="48"/>
-          </g>
-          <!-- Правое облако -->
-          <g fill="url(#cloudSoft2)">
-            <circle cx="332" cy="122" r="54"/>
-            <circle cx="294" cy="152" r="46"/>
-            <circle cx="358" cy="172" r="48"/>
-            <circle cx="318" cy="192" r="40"/>
-          </g>
-          <!-- Нижнее левое облако -->
-          <g fill="url(#cloudSoft2)">
-            <circle cx="116" cy="316" r="58"/>
-            <circle cx="164" cy="336" r="44"/>
-            <circle cx="74" cy="348" r="42"/>
-          </g>
-        </svg>
       </section>
 
       <!-- Название события и обратный отсчет -->
@@ -612,7 +601,6 @@
       try { window.Telegram?.WebApp?.HapticFeedback?.selectionChanged(); } catch (e) {}
     }
 
-    // Обратный отсчет на главной странице (стартовое значение соответствует фото: 85d 11h 56m 46s)
     let remainingSeconds = (85 * 86400) + (11 * 3600) + (56 * 60) + 46;
     function renderCountdown() {
       const days = Math.floor(remainingSeconds / 86400);
@@ -681,37 +669,6 @@
       const currentTitle = document.getElementById('event-title')?.textContent || 'My first flying lesson';
 
       const templates = {
-        'events': `
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="text-[19px] font-bold">Мои события</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
-          </div>
-          <div class="space-y-2.5">
-            <div onclick="hapticSelection(); closeModal()" class="p-3.5 rounded-2xl border-2 border-[#0F172A] bg-[#F9FAFB] flex items-center justify-between cursor-pointer">
-              <div>
-                <div class="font-bold text-[15px]">${currentTitle}</div>
-                <div class="text-[12px] text-[#6B7280]">Learning • 85 days left</div>
-              </div>
-              <span class="font-bold text-[#0F172A]">✓</span>
-            </div>
-            <div onclick="hapticSelection(); document.getElementById('event-title').textContent='Trip to Tokyo'; closeModal()" class="p-3.5 rounded-2xl bg-[#F9FAFB] flex items-center justify-between cursor-pointer">
-              <div>
-                <div class="font-semibold text-[15px]">Trip to Tokyo</div>
-                <div class="text-[12px] text-[#6B7280]">Travel • 120 days left</div>
-              </div>
-            </div>
-          </div>
-        `,
-        'share': `
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-[19px] font-bold">Поделиться отсчетом</h3>
-            <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#F3F4F6] flex items-center justify-center text-[#6B7280]">✕</button>
-          </div>
-          <p class="text-[13.5px] text-[#6B7280] mb-4">${currentTitle} — 85 days to go</p>
-          <button onclick="hapticNotify('success'); closeModal()" class="ios-press w-full py-3.5 rounded-full bg-[#0F172A] text-white font-semibold text-[15px]">
-            Скопировать ссылку на событие
-          </button>
-        `,
         'edit-event': `
           <div class="flex items-center justify-between mb-4">
             <h3 class="text-[19px] font-bold">Редактировать событие</h3>
